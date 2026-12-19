@@ -1,8 +1,8 @@
 @startuml sdd_overview
 !include style.iuml
 skinparam componentStyle uml2
-skinparam nodesep 30
-skinparam ranksep 45
+skinparam nodesep 25
+skinparam ranksep 40
 skinparam component {
   BackgroundColor #F6F8FC
   BorderColor #3B5B8C
@@ -45,6 +45,19 @@ WC ..> CC
 MC ..> CC
 CC ..> API : HTTPS / JSON
 API ..> AL
+
+' arrange the application subsystems in rows
+MM -[hidden]right- TM
+TM -[hidden]right- DP
+DP -[hidden]right- AM
+MM -[hidden]down- HT
+HT -[hidden]right- WR
+WR -[hidden]right- IN
+IN -[hidden]right- SC
+HT -[hidden]down- CI
+CI -[hidden]right- NO
+NO -[hidden]right- AS
+
 AL ..> ST
 ST ..> DB
 AS ..> GS
