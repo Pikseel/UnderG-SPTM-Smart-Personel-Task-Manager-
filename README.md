@@ -23,10 +23,14 @@ java -jar plantuml.jar -tpng *.puml
 
 All `.puml` files include `style.iuml` for a common look.
 
-## Deliverable 2 – Software Design Document (SDD) – in progress, due 20 Dec 2026
+## Deliverable 2 – Software Design Document (SDD)
+
+The submission documents include the final diagram update of 20 December 2026. The PDF and Word outputs have been rebuilt from the current sources and checked with `python Deliverable2_SDD/build/validate.py --artifacts`.
 
 | Path | Content |
 |---|---|
+| [`Deliverable2_SDD/SDD_SPTM.pdf`](Deliverable2_SDD/SDD_SPTM.pdf) | Software Design Document for submission |
+| [`Deliverable2_SDD/SDD_SPTM.docx`](Deliverable2_SDD/SDD_SPTM.docx) | Editable Word version of the submission document |
 | [`Deliverable2_SDD/sections/`](Deliverable2_SDD/sections) | One Markdown file per SDD section; the owner is written at the top of each file |
 | [`Deliverable2_SDD/uml/`](Deliverable2_SDD/uml) | PlantUML sources (`sdd_*.puml`) and rendered diagrams |
 | [`Deliverable2_SDD/CONTRIBUTING.md`](Deliverable2_SDD/CONTRIBUTING.md) | Division of work, writing, naming and diagram rules for the team |

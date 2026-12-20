@@ -10,7 +10,7 @@ Everyone edits **only their own files** in `sections/` (the owner is written at 
 | Yusuf Eren Nalbant | 3.3 Hardware/software mapping, 3.4 Persistent data management (`03_3_*.md`, `03_4_*.md`) and diagrams `sdd_deployment`, `sdd_data_schema`, `sdd_data_schema_support` | **Complete** (16 Dec) |
 | Yunus Emre Manav | 3.5 Access control and security, 3.6 Global software control, 3.7 Boundary conditions (`03_5_*.md`, `03_6_*.md`, `03_7_*.md`) | **Complete** (16 Dec) |
 | Abdullah Sağlam | 2 Current software architecture, 4 Subsystem services, 5 Glossary, 6 Traceability (`02_*.md`, `04_*.md`, `05_*.md`, `06_*.md`) | **Complete; final decisions integrated and repository clean-up complete**; team sign-off pending |
-| Abdullah Sağlam | Final build, consistency check and submission (final push to GitHub) | 20 Dec, 18:00 |
+| Abdullah Sağlam | Final build, consistency check and repository publication | **Complete (20 Dec)**; includes Akif's final overview-diagram update `4ba061d` |
 
 Sections 1, 3.1 and 3.2 are final; the rest of the document builds on their names and IDs.
 
@@ -30,7 +30,7 @@ Sections 1, 3.1 and 3.2 are final; the rest of the document builds on their name
 | Akif | Decisions 1–2 in 1.2, 3.2 and Figures 3.2-3, 3.2-4 – **done (18 Dec)** |
 | Yusuf | `sdd_data_schema_support`: SyncRecord `appointmentId` nullable, `pendingOperation`, Appointment–SyncRecord `0..1 – 0..1`; `sdd_data_schema`: `Goal.completedOn`; 3.4 item 11 and the Goal description; 3.3: "every 15 minutes" → "every 5 minutes" – **done (18 Dec)** |
 | Yunus | 3.6/3.7: 5-minute polling, refresh-triggered synchronization, latency budget and pending DELETE retry — **done; verified in commit 95e5345**. |
-| Abdullah | Sections 4, 5 and 6 updated for decisions 1–4 — **done (18 Dec)**. Integrated against Yusuf's b4b9756 and Yunus's 95e5345; The consistency review aligns day-rollover eligibility, revision-checked calendar writes, uncertain-create deletion, historical day semantics and explicit goal transitions across Sections 3.2, 3.4, 3.6 and 4–6 and their diagrams. Current DOCX/PDF checks and repository clean-up are complete. Final team sign-off and the scheduled final build/submission remain. |
+| Abdullah | Sections 4, 5 and 6 updated for decisions 1–4 — **done (18 Dec)**. The consistency review aligns day-rollover eligibility, revision-checked calendar writes, uncertain-create deletion, historical day semantics and explicit goal transitions across Sections 3.2, 3.4, 3.6 and 4–6 and their diagrams. Final integration includes Yusuf's `b4b9756`, Yunus's `95e5345` and Akif's overview-diagram update `4ba061d`. DOCX/PDF regenerated and artifact checks completed on 20 Dec; repository clean-up complete. These records do not assert the other members' personal review or course-system receipt. |
 
 ## Writing your section
 
