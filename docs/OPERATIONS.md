@@ -25,9 +25,17 @@ Windows PowerShell ile geliştirme APK'sı için proje kökünde çalıştırın
 ```powershell
 npm ci
 npm exec -w @sptm/mobile -- expo prebuild --platform android --no-install
-.\apps\mobile\android\gradlew.bat -p apps/mobile/android :app:signingReport
-.\apps\mobile\android\gradlew.bat -p apps/mobile/android :app:assembleDebug
+.\ops\android-debug.ps1
 ```
+
+Komut emülatör için `x86_64` APK üretir, imzayı, paket adını ve işlemci mimarisini denetler. Windows'taki uzun yol sorununu önlemek için boş bir sürücü harfini geçici olarak proje köküne bağlar. İşlem bitince eşlemeyi kaldırır. Önceden üretilen dosyayı denetlemek için `.\ops\android-debug.ps1 -VerifyOnly`, ARM64 telefon için derlemek üzere `.\ops\android-debug.ps1 -Architecture arm64-v8a` kullanın. İki derleme aynı çıktı dosyasına yazılır.
+
+### Google ile Android girişi
+
+1. [Google Cloud istemcileri](https://console.cloud.google.com/auth/clients) sayfasında Web istemcisiyle aynı projeyi seçin. Android kaydı yoksa **Create client → Android** seçin.
+2. Komutun yazdırdığı paket adını ve [imza sertifikasının SHA-1 değerini](https://developers.google.com/android/guides/client-auth) kullanın. Farklı bir imza anahtarı kullanan ekip üyeleri kendi sertifikalarıyla kayıt oluşturmalıdır.
+3. API'deki `GOOGLE_CLIENT_ID` ve mobildeki `EXPO_PUBLIC_GOOGLE_CLIENT_ID` alanlarında aynı **Web** istemci kimliğini koruyun. Android kaydı uygulamanın paketini ve imzasını tanımlar. Uygulamaya istemci sırrı eklemeyin.
+4. Google projesi test modundaysa hesabı test kullanıcılarına ekleyin. Aynı veritabanına bağlanan Android ve web istemcilerinde aynı Google hesabını kullanın. Farklı bilgisayarlarda bağımsız veritabanlarının sahipleri ayrı olabilir.
 
 Çıktı `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk` yolundadır. Geliştirme APK'sı Metro gerektirir. USB üzerinden `adb reverse tcp:8081 tcp:8081` ve API için `adb reverse tcp:3000 tcp:3000` kullanabilirsiniz. `npm run android -w @sptm/mobile` ile bağlı cihazda çalıştırın. Teslim APK'sı için ayrı imza anahtarı ve kalıcı HTTPS adresiyle Android Studio'nun imzalı APK üretme akışını kullanın. Gizli anahtarlar repoya girmez. `npm run bundle:android` yalnız JavaScript paketini sınar.
 
