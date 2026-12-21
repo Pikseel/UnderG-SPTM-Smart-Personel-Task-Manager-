@@ -5,7 +5,7 @@
 Git ve Docker Compose v2 içeren Docker Desktop yeterli. Windows'ta Linux konteynerlerini kullanın ve Docker motorunun açılmasını bekleyin. Depoyu zaten klonladıysanız Docker dosyalarını içeren dalın kök klasöründe yalnızca son komutu çalıştırın.
 
 ```sh
-git clone --branch feature/abdullah-foundation https://github.com/Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-.git sptm
+git clone --branch main https://github.com/Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-.git sptm
 cd sptm
 docker compose up --build -d --wait
 ```
@@ -33,9 +33,10 @@ Boş `SESSION_SECRET` için API konteyneri her başlangıçta rastgele bir anaht
 
 ## Ekip çalışması
 
-Her geliştirici başlangıç dalından kendi dalını oluşturur. Başlangıç kodu `main` ile birleştirildiğinde yeni dalları güncel `main` üzerinden açın. Kendi dalınıza geçtikten sonra takım arkadaşlarınızın farklı dallardaki değişikliklerini almak için o dalı ayrıca birleştirmeniz gerekir. `git pull --ff-only` yalnızca takip ettiğiniz dalı günceller.
+Yeni geliştirme dalınızı güncel `main` üzerinden açın. Dal adları ve sorumluluklar [uygulama planında](../IMPLEMENTATION_PLAN.md) yer alır. Kendi dalınıza geçtikten sonra takım arkadaşlarınızın farklı dallardaki değişikliklerini almak için o dalı ayrıca birleştirmeniz gerekir. `git pull --ff-only` yalnızca takip ettiğiniz dalı günceller.
 
 ```sh
+git switch main
 git pull --ff-only
 docker compose up --build -d --wait
 docker compose ps
@@ -70,5 +71,11 @@ Ayarlar ekranı iki istemcide aynı API'yi kullanır. Başka bir cihaz ayarları
 Docker, `DATA_KEY` verilmezse ilk açılışta 32 baytlık rastgele bir anahtarı `fieldkeys` biriminde oluşturur. Bu anahtar `SESSION_SECRET` değerinden bağımsızdır. Docker dışındaki API için 64 onaltılık karakterden oluşan `DATA_KEY` veya anahtar dosyasının yolunu belirten `DATA_KEY_FILE` gereklidir. Bu değeri istemcilere veya Git'e koymayın. Anahtarı kaybetmek şifrelenmiş alanları okunamaz hale getirir. Mevcut veriler yeniden şifrelenmeden anahtarı değiştirmeyin.
 
 Alan modülleri `apps/api/src/core/encryption.ts` içindeki `FieldCipher.seal(ownerId, "TaskNote.textEnc", text)` ve `open` yöntemlerini ilgili repository içinde kullanır. Her alan sahibine ve sütun adına bağlıdır. Bildirim modülü hazır olduğunda `createApp` yapılandırmasına `reschedule` bağlanır. Bu işlev aynı transaction içinde çalışır, dış servise çağrı yapmaz.
+
+### Modülleri bağlama
+
+- API kayıtlarını `apps/api/src/server.ts` içindeki `modules` dizisine ekleyin. Yusuf günlük devir için `jobs.rollover`, Yunus bildirim ve takvim için `jobs.dispatchDue` ve `jobs.pollChanges` işlevlerini bağlar.
+- Bir özellik çalışır hale gelince `createApp` yapılandırmasındaki `supportedFeatures` listesine ilgili anahtarı ekleyin. Web ve Android aynı listeyi kullanır. [API sözleşmesi](API.md) istek ve yanıtları açıklar.
+- Birleştirmeden önce iki istemcide aynı hesapla ayar kaydetme ve yenileme akışını, her yeni modülün migration sırasını ve zamanlanmış işlerin etkilerini kontrol edin. Çevrimdışı işlem kuyruğu bu sürümün kapsamı dışındadır.
 
 [Yedekleme, HTTPS ve APK](OPERATIONS.md) · [Bağımlılıklar](dependencies.tsv) · [HTTP sözleşmesi](API.md) · [İş bölümü](../IMPLEMENTATION_PLAN.md)
