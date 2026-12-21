@@ -93,11 +93,21 @@ export type TimeData = { id: Id; date: Day; durationMin: number };
 export type TimeEntry = Row & TimeData & { taskId: Id };
 export type TaskRef = { taskId: Id };
 export type Priority = Version & { priorityClass: PriorityClass; rank: number };
+// Current task attributes shown on a daily list; archived tasks stay visible on past days.
+export type TaskBrief = Version & {
+  title: string;
+  status: TaskStatus;
+  archived: boolean;
+  completedOn: Day | null;
+  dueDateTime: Instant | null;
+  missionId: Id;
+};
 export type DailyEntry = Row &
   TaskRef & {
     priorityClass: PriorityClass | null;
     rank: number | null;
     carriedOver: boolean;
+    task: TaskBrief;
   };
 export type DailyPlan = Row & {
   date: Day;
@@ -147,6 +157,8 @@ export type WeekSummary = {
   weekStart: Day;
   completed: number;
   remaining: number;
+  carriedOver: number;
+  timeByMission: { missionId: Id; minutes: number }[];
   habits: HabitGrid;
 };
 export type RetroData = Edit & {
@@ -155,10 +167,14 @@ export type RetroData = Edit & {
   proudOf: string;
 };
 export type WeeklyReview = Version & RetroData & { weekStart: Day };
-export type PlanData = Edit & {
-  keyTasks: (TaskRef & { roleId: Id; plannedDate?: Day })[];
+export type KeyTask = TaskRef & { roleId: Id; plannedDate?: Day };
+export type PlanData = Edit & { keyTasks: KeyTask[] };
+export type KeyTaskView = KeyTask & {
+  title: string;
+  status: TaskStatus;
+  roleName: string;
 };
-export type WeeklyPlan = Row & PlanData & { weekStart: Day };
+export type WeeklyPlan = Row & { weekStart: Day; keyTasks: KeyTaskView[] };
 export type DeviceData = { token: string; channel: ChannelType };
 export type Report = Range & { metrics: Record<string, number> };
 export type Suggestion = { taskId: Id; reason: string };
@@ -220,6 +236,7 @@ export const routes = {
   pollChanges: { method: "POST", path: "/calendars/refresh" },
   getAccounts: { method: "GET", path: "/calendars" },
   saveHabit: { method: "PUT", path: "/habits/:id" },
+  deleteHabit: { method: "DELETE", path: "/habits/:id" },
   toggleCheck: { method: "PUT", path: "/habits/:id/checks/:date" },
   getMonth: { method: "GET", path: "/habits/month/:month" },
   getWeekSummary: { method: "GET", path: "/weeks/:week/summary" },
@@ -330,6 +347,7 @@ export interface Operations {
     output: CalendarAccount[];
   };
   saveHabit: { params: { id: string }; input: HabitData; output: Habit };
+  deleteHabit: { params: { id: string }; input: Version; output: void };
   toggleCheck: {
     params: { id: string; date: string };
     input: HabitCheck;
