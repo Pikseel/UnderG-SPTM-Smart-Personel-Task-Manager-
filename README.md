@@ -5,6 +5,10 @@ CSE443 Object Oriented Analysis and Design term project, Gebze Technical Univers
 **Team underg:** Mehmet Akif Çavuş, Yusuf Eren Nalbant, Yunus Emre Manav, Abdullah Sağlam
 **Customer:** Kürşat İnce
 
+## Application development
+
+The four-person implementation plan, starting with Abdullah's shared foundation, is in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md). It assigns module ownership, dependencies and acceptance criteria from the RAD/SDD; application development has not yet been completed.
+
 ## Deliverable 1 – Requirements Analysis Document (RAD)
 
 | File | Content |
