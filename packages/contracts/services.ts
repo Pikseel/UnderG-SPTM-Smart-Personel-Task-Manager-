@@ -164,6 +164,7 @@ export type Report = Range & { metrics: Record<string, number> };
 export type Suggestion = { taskId: Id; reason: string };
 export type Login = { googleIdToken: string; client: "web" | "android" };
 export type ExportFile = {
+  formatVersion: 1;
   exportedAt: Instant;
   records: Record<string, unknown[]>;
 };

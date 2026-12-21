@@ -12,5 +12,11 @@ apps/mobile/ios/
 *.log
 *.jks
 *.keystore
+*.apk
+*.aab
+*.sptmbak
+*.pem
+*.key
+client_secret*.json
 google-services.json
 .publish-checkout/

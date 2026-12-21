@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { loadCipher } from "./core/encryption";
 import { PrismaClient } from "@prisma/client";
 import { clock } from "../../../packages/contracts";
 import { createApp, type Register } from "./app";
@@ -21,6 +22,7 @@ const app = createApp(
   db,
   {
     secret: env.SESSION_SECRET || "",
+    cipher: loadCipher(),
     origin: env.WEB_ORIGIN || "http://localhost:5173",
     timeZone: env.OWNER_TIMEZONE || "Europe/Istanbul",
     ownerEmail: env.OWNER_EMAIL,

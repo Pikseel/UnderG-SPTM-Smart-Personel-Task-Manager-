@@ -71,8 +71,17 @@ function Illustration() {
   );
 }
 function App() {
-  const { session, screen, navigate, busy, error, setError, signIn, signOut } =
-    useAccount(api);
+  const {
+    session,
+    screen,
+    navigate,
+    busy,
+    error,
+    setError,
+    signIn,
+    signOut,
+    updateTimeZone,
+  } = useAccount(api);
   const fail = () =>
     setError("Google ile giriş tamamlanamadı. Yeniden deneyin.");
   if (!session)
@@ -152,7 +161,12 @@ function App() {
         {error && <p role="alert">{error}</p>}
         <h2>{screens[screen]}</h2>
         {Feature ? (
-          <Feature api={api} session={session} navigate={navigate} />
+          <Feature
+            api={api}
+            session={session}
+            navigate={navigate}
+            updateTimeZone={updateTimeZone}
+          />
         ) : (
           <article>
             {screen === "today" && (

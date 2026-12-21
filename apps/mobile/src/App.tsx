@@ -31,8 +31,17 @@ const api = new ApiClient(url, {
   clear: () => SecureStore.deleteItemAsync(key),
 });
 function Planner() {
-  const { session, screen, navigate, busy, error, setError, signIn, signOut } =
-    useAccount(api);
+  const {
+    session,
+    screen,
+    navigate,
+    busy,
+    error,
+    setError,
+    signIn,
+    signOut,
+    updateTimeZone,
+  } = useAccount(api);
   const Feature = features[screen];
   async function login() {
     try {
@@ -90,7 +99,12 @@ function Planner() {
               {screens[screen]}
             </Text>
             {Feature ? (
-              <Feature api={api} session={session} navigate={navigate} />
+              <Feature
+                api={api}
+                session={session}
+                navigate={navigate}
+                updateTimeZone={updateTimeZone}
+              />
             ) : (
               <View style={s.panel}>
                 {screen === "today" && (

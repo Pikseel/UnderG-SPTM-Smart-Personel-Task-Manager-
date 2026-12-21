@@ -15,6 +15,7 @@ COPY --chown=node:node tsconfig.json ./
 COPY --chown=node:node packages/ packages/
 
 FROM workspace AS api
+RUN mkdir -m 700 /workspace/keys
 COPY --chown=node:node prisma/ prisma/
 RUN npm run db:generate
 COPY --chown=node:node apps/api/ apps/api/

@@ -1,6 +1,6 @@
 # SPTM HTTP sözleşmesi
 
-Tüm yolların önüne `/api` eklenir. A0'da yalnızca oturum ve ayarlar çalışır. Kalan işlemler geçerli bir oturumla 501 döner. Zamanlayıcı ve sağlayıcı işlemleri HTTP'ye açılmaz.
+Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve onaylı hesap silme etkindir. Kalan işlemler geçerli bir oturumla 501 döner. Zamanlayıcı ve sağlayıcı işlemleri HTTP'ye açılmaz.
 
 - İstek ve yanıt türlerinin alanları [services.ts](../packages/contracts/services.ts) ve [index.ts](../packages/contracts/index.ts) içinde tanımlıdır. GET girdisi sorgu parametresi, diğer girdiler JSON gövdesidir. `void` için 204, diğer başarılı yanıtlar için 200 ve doğrudan JSON kullanılır.
 - `id` ve `itemId` UUID, `date` ve `week` (haftanın ilk günü) YYYY-MM-DD, `month` YYYY-MM biçimindedir. Anlar UTC ISO 8601 ve milisaniye hassasiyetindedir. Gün ve saatler Owner saat dilimindedir.
@@ -8,6 +8,12 @@ Tüm yolların önüne `/api` eklenir. A0'da yalnızca oturum ve ayarlar çalı�
 - Güncelleme ve silme için son okunan `updatedAt` gönderilir. Oluşturma da yapabilen PUT için ilk sürüm null olur. Yeni nesnelerde istemci aynı UUID'yi tekrar kullanır. Çift oluşturma ve eski sürüm 409 döner. Aynı alışkanlık kontrolünün tekrarı tersine çevrilmez, hedef `done` gönderilir.
 - Yazma işlemleri aynı transaction içinde yapılır. Modüller `await res.locals.run(scope => ...)` ile commit sonrasında yanıt verir. Sağlayıcı çağrıları transaction dışındadır. Alan doğrulaması 400, oturum 401, yetki 403, bulunamayan veya başka hesaba ait kayıt 404 döner. Hata biçimi `{"error":{"code":"CONFLICT","message":"…"}}`.
 - Takvim için manuel yenileme ve periyodik poll aynı SchedulerService.poll çağrısını paylaşır. Rollover, dispatchDue, applyExternalChange, scheduleReminder, listener ve provider arayüzleri yalnızca sunucudadır.
+
+## Hesap verileri
+
+- `GET /account/export` tek bir JSON dosyası döner. `formatVersion` değeri 1, `exportedAt` UTC, `records` ise tablo adıyla erişilen 30 dizidir. Kişisel metinler açık biçimdedir. Kimlik doğrulama verileri, eşitleme tokenları ve cihaz tokenları dosyaya eklenmez.
+- `DELETE /account` gövdesi `{"confirmed":true,"updatedAt":"…"}` biçimindedir. Zaman damgası son `GET /settings` sonucundan alınır. Yanlış onay 400, eski sürüm 409 döner. Başarılı işlemden sonra cihaz kayıtları ve sahip verileri silinir, mevcut oturumlar kullanılamaz. Yerel işlem tamamlandıktan sonra kayıtlı Google takvim erişimleri iptal edilmeye çalışılır. Sağlayıcıya erişim hatası yerel silmeyi engellemez.
+- Özellik anahtarları henüz desteklenmediği için kapalıdır. Mevcut modüller hatırlatıcı hesaplamaz. Saat dilimi, bildirim ön süreleri ve planlama saatleri kalıcıdır.
 
 | İşlem | Yöntem ve yol | Girdi | Yanıt | A0 |
 |---|---|---|---|---|
@@ -35,7 +41,7 @@ Tüm yolların önüne `/api` eklenir. A0'da yalnızca oturum ve ayarlar çalı�
 | capture | `POST /inbox` | NewText | InboxItem | 501 |
 | getInbox | `GET /inbox` | - | InboxItem[] | 501 |
 | processItem | `POST /inbox/:id/process` | ProcessItem | Task | 501 |
-| discardInboxItem | `DELETE /inbox/:id` | Confirm | void | 501 |
+| discardInboxItem | `DELETE /inbox/:id` | Confirm | void | Etkin |
 | createTask | `POST /tasks` | TaskData | Task | 501 |
 | updateTask | `PUT /tasks/:id` | TaskEdit | Task | 501 |
 | completeTask | `POST /tasks/:id/complete` | Completion | Task | 501 |
@@ -45,7 +51,7 @@ Tüm yolların önüne `/api` eklenir. A0'da yalnızca oturum ve ayarlar çalı�
 | getTaskNotes | `GET /tasks/:id/notes` | - | Note[] | 501 |
 | recordTime | `POST /tasks/:id/time` | TimeData | TimeEntry | 501 |
 | archiveTask | `POST /tasks/:id/archive` | Confirm | Task | 501 |
-| deleteTask | `DELETE /tasks/:id` | Confirm | void | 501 |
+| deleteTask | `DELETE /tasks/:id` | Confirm | void | Etkin |
 | getDailyPlan | `GET /days/:date` | - | DailyPlan | 501 |
 | addTask | `POST /days/:date/tasks` | TaskRef | DailyEntry | 501 |
 | prioritize | `PUT /entries/:id/priority` | Priority | DailyEntry | 501 |
@@ -77,5 +83,5 @@ Tüm yolların önüne `/api` eklenir. A0'da yalnızca oturum ve ayarlar çalı�
 | signOut | `POST /auth/logout` | - | void | Etkin |
 | getSettings | `GET /settings` | - | Settings | Etkin |
 | saveSettings | `PUT /settings` | Settings | Settings | Etkin |
-| exportData | `GET /account/export` | - | ExportFile | 501 |
-| deleteAllData | `DELETE /account` | Confirm | void | 501 |
+| exportData | `GET /account/export` | - | ExportFile | Etkin |
+| deleteAllData | `DELETE /account` | Confirm | void | Etkin |

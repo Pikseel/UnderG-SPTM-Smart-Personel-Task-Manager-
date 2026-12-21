@@ -85,6 +85,11 @@ export class ApiClient {
     }
     return data.session;
   }
+  async removeAccount(updatedAt: string) {
+    await this.call("deleteAllData", undefined, { updatedAt, confirmed: true });
+    this.onExpired?.();
+    await this.store?.clear();
+  }
   async signOut() {
     try {
       await this.call("signOut", undefined, undefined);
@@ -97,6 +102,7 @@ export type ScreenProps = {
   session: Session;
   api: ApiClient;
   navigate: (screen: Screen) => void;
+  updateTimeZone: (zone: string) => void;
 };
 export function useAccount(api: ApiClient) {
   const [session, setSession] = useState<Session | null>(null);
@@ -146,6 +152,8 @@ export function useAccount(api: ApiClient) {
     busy,
     error,
     setError,
+    updateTimeZone: (timeZone: string) =>
+      setSession((s) => (s ? { ...s, timeZone } : s)),
     signIn: (token: string) => run(() => api.signIn(token)),
     signOut: () =>
       run(async () => {

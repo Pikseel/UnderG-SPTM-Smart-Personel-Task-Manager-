@@ -6,6 +6,7 @@ import { PrismaClient } from "@prisma/client";
 import request from "supertest";
 import { createApp } from "../src/app";
 import { transaction } from "../src/core/storage";
+import { FieldCipher } from "../src/core/encryption";
 
 test(
   "PostgreSQL ile oturum, sürüm kontrolü ve geri alma",
@@ -28,11 +29,30 @@ test(
     const db = new PrismaClient({ datasourceUrl: address });
     const origin = "http://localhost:5173";
     let now = Date.parse("2026-12-21T13:00:00Z");
+    const cipher = new FieldCipher("cd".repeat(32));
+    const revoked: string[] = [];
+    const updates: string[] = [];
     const api = request(
       createApp(db, {
         origin,
         timeZone: "Europe/Istanbul",
         secret: randomUUID(),
+        cipher,
+        reschedule: async (scope, settings) => {
+          assert.equal(
+            (
+              await scope.tx.user.findUniqueOrThrow({
+                where: { id: scope.ownerId },
+              })
+            ).timeZone,
+            settings.timeZone,
+          );
+          updates.push(settings.timeZone);
+        },
+        revoke: async (_provider, token) => {
+          revoked.push(token);
+          throw new Error("offline");
+        },
         clock: { now: () => new Date(now) },
         ownerEmail: "owner@example.invalid",
         verify: async (subject) => ({
@@ -75,6 +95,7 @@ test(
       };
       const writes = await Promise.all([put(changed), put(changed)]);
       assert.deepEqual(writes.map((r) => r.status).sort(), [200, 409]);
+      assert.deepEqual(updates, ["Europe/Berlin"]);
       assert.equal((await read()).body.timeZone, "Europe/Berlin");
       assert.equal((await read()).body.taskLeadMinutes, 25);
       await assert.rejects(
@@ -85,8 +106,71 @@ test(
         /rollback/,
       );
       assert.equal(await db.context.count(), 0);
+      const note = "Bugün öğren ve paylaş 🎯";
+      const sealed = cipher.seal(id, "Vision.statementEnc", note);
+      assert.notDeepEqual(cipher.seal(id, "Vision.statementEnc", note), sealed);
+      assert.throws(() =>
+        cipher.open(randomUUID(), "Vision.statementEnc", sealed),
+      );
+      assert.throws(() => cipher.open(id, "Mission.statementEnc", sealed));
+      const tampered = sealed.slice();
+      tampered[13] ^= 1;
+      assert.throws(() => cipher.open(id, "Vision.statementEnc", tampered));
+      await db.vision.create({ data: { ownerId: id, statementEnc: sealed } });
+      await db.calendarAccount.create({
+        data: {
+          ownerId: id,
+          provider: "GOOGLE",
+          accountName: "Örnek",
+          syncToken: "sync-secret",
+          refreshTokenEnc: cipher.seal(
+            id,
+            "CalendarAccount.refreshTokenEnc",
+            "oauth-secret",
+          ),
+        },
+      });
+      await db.deviceRegistration.create({
+        data: {
+          ownerId: id,
+          channel: "FCM",
+          token: "device-secret",
+          lastSeenAt: new Date(now),
+        },
+      });
+      const archive = await api
+        .get("/api/account/export")
+        .set("Cookie", cookieValue)
+        .expect(200);
+      assert.match(archive.headers["content-disposition"], /attachment/);
+      assert.equal(archive.body.formatVersion, 1);
+      assert.equal(Object.keys(archive.body.records).length, 30);
+      assert.equal(archive.body.records.Vision[0].statement, note);
+      assert.doesNotMatch(
+        archive.text,
+        /ownerId|googleSubject|refreshToken|sync-secret|oauth-secret|device-secret|statementEnc/,
+      );
+      const remove = (updatedAt: string, confirmed: boolean) =>
+        api
+          .delete("/api/account")
+          .set("Authorization", bearer)
+          .send({ updatedAt, confirmed });
+      const current = (await read()).body.updatedAt;
+      await remove(current, false).expect(400);
+      await remove(settings.updatedAt, true).expect(409);
+      assert.deepEqual(revoked, []);
+      await remove(current, true).expect(204);
+      assert.deepEqual(revoked, ["oauth-secret"]);
+      assert.equal(await db.user.count(), 0);
+      assert.equal(await db.deviceRegistration.count(), 0);
+      assert.equal(await db.vision.count(), 0);
+      await api.get("/api/session").set("Cookie", cookieValue).expect(401);
+      const newLogin = await login("owner").expect(200);
       now += 86400000;
-      await api.get("/api/session").set("Authorization", bearer).expect(401);
+      await api
+        .get("/api/session")
+        .set("Authorization", "Bearer " + newLogin.body.token)
+        .expect(401);
     } finally {
       // The identifier is generated above from a random UUID, never from a URL or request.
       await db.$executeRawUnsafe('DROP SCHEMA "' + schema + '" CASCADE');

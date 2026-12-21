@@ -4,12 +4,23 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import { ZodError } from "zod";
 import { Failure, transaction, type Scope } from "./core/storage";
 import { auth, type Config } from "./modules/account/auth";
+import type { FieldCipher } from "./core/encryption";
+import {
+  deleteAccount,
+  deleteConfirmation,
+  exportData,
+  type Revoke,
+} from "./modules/account/data";
 import {
   readSettings,
   settingsInput,
   saveSettings,
 } from "./modules/account/settings";
-import { routes, type Session } from "../../../packages/contracts";
+import {
+  routes,
+  type Session,
+  type Settings,
+} from "../../../packages/contracts";
 
 type Run = <T>(work: (scope: Scope) => Promise<T>) => Promise<T>;
 export type Register = (routes: Router) => void;
@@ -23,7 +34,11 @@ declare global {
 }
 export function createApp(
   db: PrismaClient,
-  config: Config,
+  config: Config & {
+    cipher: FieldCipher;
+    revoke?: Revoke;
+    reschedule?: (scope: Scope, settings: Settings) => Promise<void>;
+  },
   modules: Register[] = [],
 ) {
   const app = express();
@@ -44,15 +59,39 @@ export function createApp(
     res.json(res.locals.session);
   });
   api.post("/auth/logout", signOut);
+  api.get("/account/export", async (_req, res) => {
+    const archive = await exportData(
+      db,
+      res.locals.session.id,
+      config.cipher,
+      config.clock.now(),
+    );
+    res
+      .attachment("sptm-" + archive.exportedAt.slice(0, 10) + ".json")
+      .json(archive);
+  });
+  api.delete("/account", async (req, res, next) => {
+    const confirmation = deleteConfirmation.parse(req.body);
+    await deleteAccount(
+      db,
+      res.locals.session.id,
+      confirmation.updatedAt,
+      config.cipher,
+      config.revoke,
+    );
+    signOut(req, res, next);
+  });
   api.get("/settings", async (_req, res) => {
     res.json(await res.locals.run(readSettings));
   });
   api.put("/settings", async (req, res) => {
     const data = settingsInput.parse(req.body);
     res.json(
-      await res.locals.run((scope) =>
-        saveSettings(scope, data, config.clock.now()),
-      ),
+      await res.locals.run(async (scope) => {
+        const settings = await saveSettings(scope, data, config.clock.now());
+        await config.reschedule?.(scope, settings);
+        return settings;
+      }),
     );
   });
   for (const register of modules) register(api);

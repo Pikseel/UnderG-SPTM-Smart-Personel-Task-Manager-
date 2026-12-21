@@ -63,4 +63,12 @@ Android istemcisi bilgisayardaki API'yi kullanır. Uygulama emülatörde veya ci
 - Google Android istemcisi için `com.underg.sptm` paketini ve imza SHA-1'ini kaydedin. `EXPO_PUBLIC_GOOGLE_CLIENT_ID` alanına Web istemci kimliğini yazın. `npm run android -w @sptm/mobile` çalıştırın. Google Sign-In yerel modül gerektirdiğinden Expo Go yeterli değildir.
 - Tüm çalışma alanını kontrol etmek için `npm run db:generate`, `npm run typecheck`, `npm test`, `npm run build` ve `npm run bundle:android` çalıştırın. Android paketleme komutu JavaScript çıktısını üretir. Cihazda gerçek giriş ayrıca sınanır.
 
-[HTTP sözleşmesi](API.md) · [İş bölümü](../IMPLEMENTATION_PLAN.md)
+## Hesap ve uygulama güvenliği
+
+Ayarlar ekranı iki istemcide aynı API'yi kullanır. Başka bir cihaz ayarları kaydettiğinde "Yenile" son sürümü alır. Kayıt çakışmasında önce yeni sürümü okuyun. Ayrı bir çevrimdışı yazma kuyruğu bu sürüme dahil değildir.
+
+Docker, `DATA_KEY` verilmezse ilk açılışta 32 baytlık rastgele bir anahtarı `fieldkeys` biriminde oluşturur. Bu anahtar `SESSION_SECRET` değerinden bağımsızdır. Docker dışındaki API için 64 onaltılık karakterden oluşan `DATA_KEY` veya anahtar dosyasının yolunu belirten `DATA_KEY_FILE` gereklidir. Bu değeri istemcilere veya Git'e koymayın. Anahtarı kaybetmek şifrelenmiş alanları okunamaz hale getirir. Mevcut veriler yeniden şifrelenmeden anahtarı değiştirmeyin.
+
+Alan modülleri `apps/api/src/core/encryption.ts` içindeki `FieldCipher.seal(ownerId, "TaskNote.textEnc", text)` ve `open` yöntemlerini ilgili repository içinde kullanır. Her alan sahibine ve sütun adına bağlıdır. Bildirim modülü hazır olduğunda `createApp` yapılandırmasına `reschedule` bağlanır. Bu işlev aynı transaction içinde çalışır, dış servise çağrı yapmaz.
+
+[Yedekleme, HTTPS ve APK](OPERATIONS.md) · [Bağımlılıklar](dependencies.tsv) · [HTTP sözleşmesi](API.md) · [İş bölümü](../IMPLEMENTATION_PLAN.md)

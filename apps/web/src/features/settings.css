@@ -1,0 +1,84 @@
+.preferences {
+  max-width: 820px;
+  display: grid;
+  gap: 22px;
+}
+.preferences form,
+.preferences article {
+  padding: clamp(18px, 3vw, 32px);
+  background: white;
+  border: 1px solid #dce4db;
+  border-radius: 20px;
+}
+.preferences h3 {
+  font-size: 21px;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+.preferences fieldset {
+  padding: 0;
+  border: none;
+  margin: 24px 0;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.preferences label {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.preferences input,
+.preferences select {
+  border: 1px solid #8ea59a;
+  border-radius: 10px;
+  background: #fafbf7;
+  min-width: 0;
+  padding: 12px;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  height: 48px;
+}
+.preferences button {
+  width: auto;
+  white-space: normal;
+  font-weight: 600;
+  padding: 12px 16px;
+  background: #e1f0df;
+}
+.pref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.preferences button.primary {
+  background: #21553f;
+  color: white;
+  padding-inline: 32px;
+}
+.preferences button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.preferences button.danger {
+  background: #fceee9;
+  color: #932b1b;
+}
+.preferences button:enabled:hover {
+  filter: brightness(0.94);
+}
+.preferences p {
+  max-width: 58ch;
+  font-size: 16px;
+  margin: 16px 0;
+}
+.preferences hr {
+  border: none;
+  border-top: 1px solid #dedfd8;
+  margin: 24px 0;
+}

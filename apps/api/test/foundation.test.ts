@@ -1,4 +1,5 @@
 import test from "node:test";
+import { FieldCipher } from "../src/core/encryption";
 import assert from "node:assert/strict";
 import request from "supertest";
 import { PrismaClient } from "@prisma/client";
@@ -27,6 +28,7 @@ test("geçersiz istekler veritabanına ulaşmaz", async () => {
   const db = new PrismaClient();
   const app = createApp(db, {
     secret: "a".repeat(48),
+    cipher: new FieldCipher("ab".repeat(32)),
     clock,
     timeZone: "UTC",
     origin: "https://localhost",

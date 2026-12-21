@@ -1,0 +1,777 @@
+Package	Version	License	Scope
+@0no-co/graphql.web	1.3.4	MIT	runtime / optional
+@babel/code-frame	7.10.4	MIT	runtime / optional
+@babel/code-frame	7.29.20	MIT	runtime / optional
+@babel/compat-data	7.29.17	MIT	runtime / optional
+@babel/core	7.29.21	MIT	runtime / optional
+@babel/generator	7.29.21	MIT	runtime / optional
+@babel/helper-annotate-as-pure	7.29.17	MIT	runtime / optional
+@babel/helper-compilation-targets	7.29.17	MIT	runtime / optional
+@babel/helper-create-class-features-plugin	7.29.20	MIT	runtime / optional
+@babel/helper-create-regexp-features-plugin	7.29.20	MIT	runtime / optional
+@babel/helper-define-polyfill-provider	0.6.8	MIT	runtime / optional
+@babel/helper-globals	7.29.17	MIT	runtime / optional
+@babel/helper-member-expression-to-functions	7.29.18	MIT	runtime / optional
+@babel/helper-module-imports	7.29.17	MIT	runtime / optional
+@babel/helper-module-transforms	7.29.20	MIT	runtime / optional
+@babel/helper-optimise-call-expression	7.29.17	MIT	runtime / optional
+@babel/helper-plugin-utils	7.29.17	MIT	runtime / optional
+@babel/helper-remap-async-to-generator	7.29.17	MIT	runtime / optional
+@babel/helper-replace-supers	7.29.17	MIT	runtime / optional
+@babel/helper-skip-transparent-expression-wrappers	7.29.17	MIT	runtime / optional
+@babel/helper-string-parser	7.29.20	MIT	runtime / optional
+@babel/helper-validator-identifier	7.29.20	MIT	runtime / optional
+@babel/helper-validator-option	7.29.17	MIT	runtime / optional
+@babel/helper-wrap-function	7.29.18	MIT	runtime / optional
+@babel/helpers	7.29.20	MIT	runtime / optional
+@babel/highlight	7.25.9	MIT	runtime / optional
+@babel/parser	7.29.21	MIT	runtime / optional
+@babel/plugin-proposal-decorators	7.29.17	MIT	runtime / optional
+@babel/plugin-proposal-export-default-from	7.29.17	MIT	runtime / optional
+@babel/plugin-syntax-async-generators	7.8.4	MIT	runtime / optional
+@babel/plugin-syntax-bigint	7.8.3	MIT	runtime / optional
+@babel/plugin-syntax-class-properties	7.12.13	MIT	runtime / optional
+@babel/plugin-syntax-class-static-block	7.14.5	MIT	runtime / optional
+@babel/plugin-syntax-decorators	7.29.17	MIT	runtime / optional
+@babel/plugin-syntax-dynamic-import	7.8.3	MIT	runtime / optional
+@babel/plugin-syntax-export-default-from	7.29.17	MIT	runtime / optional
+@babel/plugin-syntax-flow	7.29.17	MIT	runtime / optional
+@babel/plugin-syntax-import-attributes	7.29.7	MIT	runtime / optional
+@babel/plugin-syntax-import-meta	7.10.4	MIT	runtime / optional
+@babel/plugin-syntax-json-strings	7.8.3	MIT	runtime / optional
+@babel/plugin-syntax-jsx	7.29.17	MIT	runtime / optional
+@babel/plugin-syntax-logical-assignment-operators	7.10.4	MIT	runtime / optional
+@babel/plugin-syntax-nullish-coalescing-operator	7.8.3	MIT	runtime / optional
+@babel/plugin-syntax-numeric-separator	7.10.4	MIT	runtime / optional
+@babel/plugin-syntax-object-rest-spread	7.8.3	MIT	runtime / optional
+@babel/plugin-syntax-optional-catch-binding	7.8.3	MIT	runtime / optional
+@babel/plugin-syntax-optional-chaining	7.8.3	MIT	runtime / optional
+@babel/plugin-syntax-private-property-in-object	7.14.5	MIT	runtime / optional
+@babel/plugin-syntax-top-level-await	7.14.5	MIT	runtime / optional
+@babel/plugin-syntax-typescript	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-arrow-functions	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-async-generator-functions	7.29.18	MIT	runtime / optional
+@babel/plugin-transform-async-to-generator	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-block-scoping	7.29.20	MIT	runtime / optional
+@babel/plugin-transform-class-properties	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-class-static-block	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-classes	7.29.20	MIT	runtime / optional
+@babel/plugin-transform-computed-properties	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-destructuring	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-export-namespace-from	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-flow-strip-types	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-for-of	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-function-name	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-literals	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-logical-assignment-operators	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-modules-commonjs	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-named-capturing-groups-regex	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-nullish-coalescing-operator	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-numeric-separator	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-object-rest-spread	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-optional-catch-binding	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-optional-chaining	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-parameters	7.29.20	MIT	runtime / optional
+@babel/plugin-transform-private-methods	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-private-property-in-object	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-react-display-name	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-react-jsx	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-react-jsx-development	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-react-jsx-self	7.29.7	MIT	runtime / optional
+@babel/plugin-transform-react-jsx-source	7.29.7	MIT	runtime / optional
+@babel/plugin-transform-react-pure-annotations	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-regenerator	7.29.20	MIT	runtime / optional
+@babel/plugin-transform-runtime	7.29.20	MIT	runtime / optional
+@babel/plugin-transform-shorthand-properties	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-spread	7.29.18	MIT	runtime / optional
+@babel/plugin-transform-sticky-regex	7.29.17	MIT	runtime / optional
+@babel/plugin-transform-typescript	7.29.20	MIT	runtime / optional
+@babel/plugin-transform-unicode-regex	7.29.17	MIT	runtime / optional
+@babel/preset-react	7.29.17	MIT	runtime / optional
+@babel/preset-typescript	7.29.17	MIT	runtime / optional
+@babel/runtime	7.29.20	MIT	runtime / optional
+@babel/template	7.29.17	MIT	runtime / optional
+@babel/traverse	7.29.20	MIT	runtime / optional
+@babel/types	7.29.20	MIT	runtime / optional
+@esbuild/aix-ppc64	0.28.2	MIT	dev
+@esbuild/android-arm	0.28.2	MIT	dev
+@esbuild/android-arm64	0.28.2	MIT	dev
+@esbuild/android-x64	0.28.2	MIT	dev
+@esbuild/darwin-arm64	0.28.2	MIT	dev
+@esbuild/darwin-x64	0.28.2	MIT	dev
+@esbuild/freebsd-arm64	0.28.2	MIT	dev
+@esbuild/freebsd-x64	0.28.2	MIT	dev
+@esbuild/linux-arm	0.28.2	MIT	dev
+@esbuild/linux-arm64	0.28.2	MIT	dev
+@esbuild/linux-ia32	0.28.2	MIT	dev
+@esbuild/linux-loong64	0.28.2	MIT	dev
+@esbuild/linux-mips64el	0.28.2	MIT	dev
+@esbuild/linux-ppc64	0.28.2	MIT	dev
+@esbuild/linux-riscv64	0.28.2	MIT	dev
+@esbuild/linux-s390x	0.28.2	MIT	dev
+@esbuild/linux-x64	0.28.2	MIT	dev
+@esbuild/netbsd-arm64	0.28.2	MIT	dev
+@esbuild/netbsd-x64	0.28.2	MIT	dev
+@esbuild/openbsd-arm64	0.28.2	MIT	dev
+@esbuild/openbsd-x64	0.28.2	MIT	dev
+@esbuild/openharmony-arm64	0.28.2	MIT	dev
+@esbuild/sunos-x64	0.28.2	MIT	dev
+@esbuild/win32-arm64	0.28.2	MIT	dev
+@esbuild/win32-ia32	0.28.2	MIT	dev
+@esbuild/win32-x64	0.28.2	MIT	dev
+@expo/cli	54.0.28	MIT	runtime / optional
+@expo/code-signing-certificates	0.0.6	MIT	runtime / optional
+@expo/config	12.0.14	MIT	runtime / optional
+@expo/config-plugins	54.0.6	MIT	runtime / optional
+@expo/config-types	54.0.10	MIT	runtime / optional
+@expo/devcert	1.2.2	MIT	runtime / optional
+@expo/devtools	0.1.8	MIT	runtime / optional
+@expo/env	2.0.12	MIT	runtime / optional
+@expo/fingerprint	0.15.5	MIT	runtime / optional
+@expo/image-utils	0.8.17	MIT	runtime / optional
+@expo/json-file	10.0.16	MIT	runtime / optional
+@expo/json-file	10.2.0	MIT	runtime / optional
+@expo/json-file	11.2.1	MIT	runtime / optional
+@expo/metro	54.2.0	MIT	runtime / optional
+@expo/metro-config	54.0.17	MIT	runtime / optional
+@expo/osascript	2.8.1	MIT	runtime / optional
+@expo/package-manager	1.14.2	MIT	runtime / optional
+@expo/plist	0.4.9	MIT	runtime / optional
+@expo/prebuild-config	54.0.9	MIT	runtime / optional
+@expo/require-utils	55.0.8	MIT	runtime / optional
+@expo/schema-utils	0.1.9	MIT	runtime / optional
+@expo/sdk-runtime-versions	1.0.1	MIT	runtime / optional
+@expo/spawn-async	1.8.0	MIT	runtime / optional
+@expo/sudo-prompt	9.3.2	MIT	runtime / optional
+@expo/vector-icons	15.1.1	MIT	runtime / optional
+@expo/ws-tunnel	1.0.6	MIT	runtime / optional
+@expo/xcpretty	4.4.7	MIT	runtime / optional
+@isaacs/fs-minipass	4.0.1	ISC	runtime / optional
+@isaacs/ttlcache	1.4.1	ISC	runtime / optional
+@istanbuljs/load-nyc-config	1.1.0	ISC	runtime / optional
+@istanbuljs/schema	0.1.6	MIT	runtime / optional
+@jest/create-cache-key-function	29.7.0	MIT	runtime / optional
+@jest/environment	29.7.0	MIT	runtime / optional
+@jest/fake-timers	29.7.0	MIT	runtime / optional
+@jest/schemas	29.6.3	MIT	runtime / optional
+@jest/transform	29.7.0	MIT	runtime / optional
+@jest/types	29.6.3	MIT	runtime / optional
+@jridgewell/gen-mapping	0.3.13	MIT	runtime / optional
+@jridgewell/remapping	2.3.5	MIT	runtime / optional
+@jridgewell/resolve-uri	3.1.3	MIT	runtime / optional
+@jridgewell/source-map	0.3.11	MIT	runtime / optional
+@jridgewell/sourcemap-codec	1.6.0	MIT	runtime / optional
+@jridgewell/trace-mapping	0.3.31	MIT	runtime / optional
+@noble/hashes	1.8.2	MIT	dev
+@paralleldrive/cuid2	2.3.1	MIT	dev
+@prisma/client	6.19.2	Apache-2.0	runtime / optional
+@prisma/config	6.19.2	Apache-2.0	runtime / optional
+@prisma/debug	6.19.2	Apache-2.0	runtime / optional
+@prisma/engines	6.19.2	Apache-2.0	runtime / optional
+@prisma/engines-version	7.1.1-3.c2990dca591cba766e3b7ef5d9e8a84796e47ab7	Apache-2.0	runtime / optional
+@prisma/fetch-engine	6.19.2	Apache-2.0	runtime / optional
+@prisma/get-platform	6.19.2	Apache-2.0	runtime / optional
+@react-native-google-signin/google-signin	16.2.0	MIT	runtime / optional
+@react-native/assets-registry	0.81.5	MIT	runtime / optional
+@react-native/babel-plugin-codegen	0.81.5	MIT	runtime / optional
+@react-native/babel-preset	0.81.5	MIT	runtime / optional
+@react-native/codegen	0.81.5	MIT	runtime / optional
+@react-native/community-cli-plugin	0.81.5	MIT	runtime / optional
+@react-native/debugger-frontend	0.81.5	BSD-3-Clause	runtime / optional
+@react-native/dev-middleware	0.81.5	MIT	runtime / optional
+@react-native/gradle-plugin	0.81.5	MIT	runtime / optional
+@react-native/js-polyfills	0.81.5	MIT	runtime / optional
+@react-native/normalize-colors	0.81.5	MIT	runtime / optional
+@react-native/virtualized-lists	0.81.5	MIT	runtime / optional
+@react-oauth/google	0.12.2	MIT	runtime / optional
+@rollup/rollup-android-arm-eabi	4.71.1	MIT	dev
+@rollup/rollup-android-arm64	4.71.1	MIT	dev
+@rollup/rollup-android-x64	4.71.1	MIT	dev
+@rollup/rollup-darwin-arm64	4.71.1	MIT	dev
+@rollup/rollup-darwin-x64	4.71.1	MIT	dev
+@rollup/rollup-freebsd-arm64	4.71.1	MIT	dev
+@rollup/rollup-freebsd-x64	4.71.1	MIT	dev
+@rollup/rollup-linux-arm-gnueabihf	4.71.1	MIT	dev
+@rollup/rollup-linux-arm-musleabihf	4.71.1	MIT	dev
+@rollup/rollup-linux-arm64-gnu	4.71.1	MIT	dev
+@rollup/rollup-linux-arm64-musl	4.71.1	MIT	dev
+@rollup/rollup-linux-loong64-gnu	4.71.1	MIT	dev
+@rollup/rollup-linux-loong64-musl	4.71.1	MIT	dev
+@rollup/rollup-linux-ppc64-gnu	4.71.1	MIT	dev
+@rollup/rollup-linux-ppc64-musl	4.71.1	MIT	dev
+@rollup/rollup-linux-riscv64-gnu	4.71.1	MIT	dev
+@rollup/rollup-linux-riscv64-musl	4.71.1	MIT	dev
+@rollup/rollup-linux-s390x-gnu	4.71.1	MIT	dev
+@rollup/rollup-linux-x64-gnu	4.71.1	MIT	dev
+@rollup/rollup-linux-x64-musl	4.71.1	MIT	dev
+@rollup/rollup-openbsd-x64	4.71.1	MIT	dev
+@rollup/rollup-openharmony-arm64	4.71.1	MIT	dev
+@rollup/rollup-win32-arm64-msvc	4.71.1	MIT	dev
+@rollup/rollup-win32-ia32-msvc	4.71.1	MIT	dev
+@rollup/rollup-win32-x64-gnu	4.71.1	MIT	dev
+@rollup/rollup-win32-x64-msvc	4.71.1	MIT	dev
+@sinclair/typebox	0.27.12	MIT	runtime / optional
+@sinonjs/commons	3.0.1	BSD-3-Clause	runtime / optional
+@sinonjs/fake-timers	10.3.0	BSD-3-Clause	runtime / optional
+@standard-schema/spec	1.1.0	MIT	runtime / optional
+@types/babel__core	7.20.5	MIT	runtime / optional
+@types/babel__generator	7.27.1	MIT	runtime / optional
+@types/babel__template	7.4.4	MIT	runtime / optional
+@types/babel__traverse	7.28.0	MIT	runtime / optional
+@types/body-parser	2.2.0	MIT	dev
+@types/connect	3.4.38	MIT	dev
+@types/cookie-parser	1.4.10	MIT	dev
+@types/cookiejar	2.1.5	MIT	dev
+@types/estree	1.0.11	MIT	dev
+@types/express	5.0.6	MIT	dev
+@types/express-serve-static-core	5.1.5	MIT	dev
+@types/graceful-fs	4.1.9	MIT	runtime / optional
+@types/http-errors	2.0.5	MIT	dev
+@types/istanbul-lib-coverage	2.0.6	MIT	runtime / optional
+@types/istanbul-lib-report	3.0.3	MIT	runtime / optional
+@types/istanbul-reports	3.0.4	MIT	runtime / optional
+@types/jsonwebtoken	9.0.10	MIT	dev
+@types/methods	1.1.4	MIT	dev
+@types/ms	2.1.0	MIT	dev
+@types/node	22.20.8	MIT	runtime / optional
+@types/qs	6.15.1	MIT	dev
+@types/range-parser	1.2.7	MIT	dev
+@types/react	19.1.17	MIT	runtime / optional
+@types/react-dom	19.1.11	MIT	dev
+@types/send	1.2.1	MIT	dev
+@types/serve-static	2.2.0	MIT	dev
+@types/stack-utils	2.0.3	MIT	runtime / optional
+@types/superagent	8.1.11	MIT	dev
+@types/supertest	6.0.3	MIT	dev
+@types/yargs	17.0.35	MIT	runtime / optional
+@types/yargs-parser	21.0.3	MIT	runtime / optional
+@ungap/structured-clone	1.4.0	ISC	runtime / optional
+@urql/core	5.2.0	MIT	runtime / optional
+@urql/exchange-retry	1.3.2	MIT	runtime / optional
+@xmldom/xmldom	0.8.15	MIT	runtime / optional
+@xmldom/xmldom	0.9.12	MIT	runtime / optional
+abort-controller	3.0.0	MIT	runtime / optional
+accepts	1.3.9	MIT	runtime / optional
+accepts	2.0.0	MIT	runtime / optional
+acorn	8.19.2	MIT	runtime / optional
+agent-base	7.1.4	MIT	runtime / optional
+agent-cli-detector	0.1.8	MIT	runtime / optional
+anser	1.4.10	MIT	runtime / optional
+ansi-escapes	4.3.2	MIT	runtime / optional
+ansi-regex	4.1.1	MIT	runtime / optional
+ansi-regex	5.0.1	MIT	runtime / optional
+ansi-styles	3.2.1	MIT	runtime / optional
+ansi-styles	4.3.0	MIT	runtime / optional
+ansi-styles	5.2.0	MIT	runtime / optional
+any-promise	1.3.0	MIT	runtime / optional
+anymatch	3.1.3	ISC	runtime / optional
+arg	5.0.2	MIT	runtime / optional
+argparse	1.0.10	MIT	runtime / optional
+argparse	2.0.1	Python-2.0	runtime / optional
+asap	2.0.6	MIT	runtime / optional
+async-limiter	1.0.1	MIT	runtime / optional
+asynckit	0.4.0	MIT	dev
+babel-jest	29.7.0	MIT	runtime / optional
+babel-plugin-istanbul	6.1.1	BSD-3-Clause	runtime / optional
+babel-plugin-jest-hoist	29.6.3	MIT	runtime / optional
+babel-plugin-polyfill-corejs2	0.4.17	MIT	runtime / optional
+babel-plugin-polyfill-corejs3	0.13.0	MIT	runtime / optional
+babel-plugin-polyfill-regenerator	0.6.8	MIT	runtime / optional
+babel-plugin-react-compiler	1.0.0	MIT	runtime / optional
+babel-plugin-react-native-web	0.21.4	MIT	runtime / optional
+babel-plugin-syntax-hermes-parser	0.29.1	MIT	runtime / optional
+babel-plugin-transform-flow-enums	0.0.2	MIT	runtime / optional
+babel-preset-current-node-syntax	1.2.0	MIT	runtime / optional
+babel-preset-expo	54.0.12	MIT	runtime / optional
+babel-preset-jest	29.6.3	MIT	runtime / optional
+balanced-match	1.0.2	MIT	runtime / optional
+balanced-match	4.0.4	MIT	runtime / optional
+base64-js	1.5.1	MIT	runtime / optional
+baseline-browser-mapping	2.11.46	Apache-2.0	runtime / optional
+better-opn	3.0.2	MIT	runtime / optional
+big-integer	1.6.52	Unlicense	runtime / optional
+bignumber.js	9.3.1	MIT	runtime / optional
+body-parser	2.4.0	MIT	runtime / optional
+bplist-creator	0.1.0	MIT	runtime / optional
+bplist-parser	0.3.1	MIT	runtime / optional
+brace-expansion	1.1.22	MIT	runtime / optional
+brace-expansion	2.1.8	MIT	runtime / optional
+brace-expansion	5.1.6	MIT	runtime / optional
+braces	3.0.3	MIT	runtime / optional
+browserslist	4.30.0	MIT	runtime / optional
+bser	2.1.2	MIT	runtime / optional
+buffer	5.7.1	MIT	runtime / optional
+buffer-equal-constant-time	1.0.1	BSD-3-Clause	runtime / optional
+buffer-from	1.1.2	MIT	runtime / optional
+bytes	3.1.2	MIT	runtime / optional
+c12	3.1.0	MIT	runtime / optional
+call-bind-apply-helpers	1.0.2	MIT	runtime / optional
+call-bound	1.0.4	MIT	runtime / optional
+camelcase	5.3.1	MIT	runtime / optional
+camelcase	6.3.0	MIT	runtime / optional
+caniuse-lite	1.0.30001835	CC-BY-4.0	runtime / optional
+chalk	2.4.2	MIT	runtime / optional
+chalk	4.1.2	MIT	runtime / optional
+chokidar	4.0.3	MIT	runtime / optional
+chownr	3.0.0	BlueOak-1.0.0	runtime / optional
+chrome-launcher	0.15.2	Apache-2.0	runtime / optional
+chromium-edge-launcher	0.2.0	Apache-2.0	runtime / optional
+ci-info	2.0.0	MIT	runtime / optional
+ci-info	3.9.0	MIT	runtime / optional
+citty	0.1.6	MIT	runtime / optional
+citty	0.2.2	MIT	runtime / optional
+cli-cursor	2.1.0	MIT	runtime / optional
+cli-spinners	2.9.2	MIT	runtime / optional
+cliui	8.0.1	ISC	runtime / optional
+clone	1.0.4	MIT	runtime / optional
+color-convert	1.9.3	MIT	runtime / optional
+color-convert	2.0.1	MIT	runtime / optional
+color-name	1.1.3	MIT	runtime / optional
+color-name	1.1.4	MIT	runtime / optional
+combined-stream	1.0.8	MIT	dev
+commander	12.1.0	MIT	runtime / optional
+commander	2.20.3	MIT	runtime / optional
+commander	4.1.1	MIT	runtime / optional
+commander	7.2.0	MIT	runtime / optional
+component-emitter	1.3.1	MIT	dev
+compressible	2.0.18	MIT	runtime / optional
+compression	1.8.2	MIT	runtime / optional
+concat-map	0.0.1	MIT	runtime / optional
+confbox	0.2.4	MIT	runtime / optional
+confbox	0.3.2	MIT	runtime / optional
+connect	3.7.0	MIT	runtime / optional
+consola	3.4.2	MIT	runtime / optional
+content-disposition	2.0.1	MIT	runtime / optional
+content-type	2.1.0	MIT	runtime / optional
+convert-source-map	2.0.0	MIT	runtime / optional
+cookie	0.7.2	MIT	runtime / optional
+cookie-parser	1.4.7	MIT	runtime / optional
+cookie-signature	1.0.6	MIT	runtime / optional
+cookie-signature	1.2.2	MIT	dev
+cookie-signature	1.2.2	MIT	runtime / optional
+cookiejar	2.1.4	MIT	dev
+core-js-compat	3.52.0	MIT	runtime / optional
+cross-spawn	7.1.2	MIT	runtime / optional
+csstype	3.2.4	MIT	runtime / optional
+data-uri-to-buffer	4.0.1	MIT	runtime / optional
+debug	2.6.9	MIT	runtime / optional
+debug	3.2.7	MIT	runtime / optional
+debug	4.4.3	MIT	runtime / optional
+deep-extend	0.6.0	MIT	runtime / optional
+deepmerge	4.3.1	MIT	runtime / optional
+deepmerge-ts	7.1.5	BSD-3-Clause	runtime / optional
+defaults	1.0.4	MIT	runtime / optional
+define-lazy-prop	2.0.0	MIT	runtime / optional
+defu	6.1.7	MIT	runtime / optional
+delayed-stream	1.0.0	MIT	dev
+depd	2.0.0	MIT	runtime / optional
+destr	2.0.5	MIT	runtime / optional
+destroy	1.2.0	MIT	runtime / optional
+detect-libc	2.1.2	Apache-2.0	runtime / optional
+dezalgo	1.0.4	ISC	dev
+dotenv	16.4.7	BSD-2-Clause	runtime / optional
+dotenv	16.6.1	BSD-2-Clause	runtime / optional
+dotenv	17.4.2	BSD-2-Clause	runtime / optional
+dotenv-expand	11.0.7	BSD-2-Clause	runtime / optional
+dunder-proto	1.0.1	MIT	runtime / optional
+ecdsa-sig-formatter	1.0.11	Apache-2.0	runtime / optional
+ee-first	1.1.1	MIT	runtime / optional
+effect	3.18.4	MIT	runtime / optional
+electron-to-chromium	1.5.513	ISC	runtime / optional
+emoji-regex	8.0.0	MIT	runtime / optional
+empathic	2.0.0	MIT	runtime / optional
+encodeurl	1.0.4	MIT	runtime / optional
+encodeurl	2.0.3	MIT	runtime / optional
+env-editor	0.4.2	MIT	runtime / optional
+error-stack-parser	2.1.4	MIT	runtime / optional
+es-define-property	1.0.1	MIT	runtime / optional
+es-errors	1.3.0	MIT	runtime / optional
+es-object-atoms	1.1.2	MIT	runtime / optional
+es-set-tostringtag	2.1.0	MIT	dev
+esbuild	0.28.2	MIT	dev
+escalade	3.2.0	MIT	runtime / optional
+escape-html	1.0.3	MIT	runtime / optional
+escape-string-regexp	1.0.5	MIT	runtime / optional
+escape-string-regexp	2.0.0	MIT	runtime / optional
+escape-string-regexp	4.0.0	MIT	runtime / optional
+esprima	4.0.1	BSD-2-Clause	runtime / optional
+etag	1.8.1	MIT	runtime / optional
+event-target-shim	5.0.1	MIT	runtime / optional
+expo	54.0.38	MIT	runtime / optional
+expo-asset	12.0.14	MIT	runtime / optional
+expo-constants	18.0.14	MIT	runtime / optional
+expo-file-system	19.0.24	MIT	runtime / optional
+expo-font	14.0.12	MIT	runtime / optional
+expo-keep-awake	15.0.8	MIT	runtime / optional
+expo-modules-autolinking	3.0.28	MIT	runtime / optional
+expo-modules-core	3.0.30	MIT	runtime / optional
+expo-secure-store	15.0.8	MIT	runtime / optional
+expo-server	1.0.7	MIT	runtime / optional
+exponential-backoff	3.1.3	Apache-2.0	runtime / optional
+express	5.3.0	MIT	runtime / optional
+exsolve	1.3.1	MIT	runtime / optional
+extend	3.0.2	MIT	runtime / optional
+fast-check	3.23.2	MIT	runtime / optional
+fast-json-stable-stringify	2.1.0	MIT	runtime / optional
+fast-safe-stringify	2.1.1	MIT	dev
+fb-watchman	2.0.4	MIT	runtime / optional
+fdir	6.5.0	MIT	runtime / optional
+fetch-blob	3.2.0	MIT	runtime / optional
+fill-range	7.1.1	MIT	runtime / optional
+finalhandler	1.1.2	MIT	runtime / optional
+finalhandler	2.1.1	MIT	runtime / optional
+find-up	4.1.0	MIT	runtime / optional
+flow-enums-runtime	0.0.6	MIT	runtime / optional
+fontfaceobserver	2.3.0	BSD-2-Clause	runtime / optional
+form-data	4.0.7	MIT	dev
+formdata-polyfill	4.0.10	MIT	runtime / optional
+formidable	3.5.4	MIT	dev
+forwarded	0.2.0	MIT	runtime / optional
+freeport-async	2.0.0	MIT	runtime / optional
+fresh	0.5.2	MIT	runtime / optional
+fresh	2.0.0	MIT	runtime / optional
+fs.realpath	1.0.0	ISC	runtime / optional
+fsevents	2.3.3	MIT	runtime / optional
+function-bind	1.1.2	MIT	runtime / optional
+gaxios	7.3.1	Apache-2.0	runtime / optional
+gcp-metadata	8.1.2	Apache-2.0	runtime / optional
+gensync	1.0.0-beta.2	MIT	runtime / optional
+get-caller-file	2.0.5	ISC	runtime / optional
+get-intrinsic	1.3.0	MIT	runtime / optional
+get-package-type	0.1.0	MIT	runtime / optional
+get-proto	1.0.1	MIT	runtime / optional
+getenv	2.0.0	MIT	runtime / optional
+giget	2.0.0	MIT	runtime / optional
+glob	13.0.7	BlueOak-1.0.0	runtime / optional
+glob	7.2.3	ISC	runtime / optional
+google-auth-library	10.9.1	Apache-2.0	runtime / optional
+google-logging-utils	1.1.3	Apache-2.0	runtime / optional
+gopd	1.2.0	MIT	runtime / optional
+graceful-fs	4.2.12	BlueOak-1.0.0	runtime / optional
+has-flag	3.0.0	MIT	runtime / optional
+has-flag	4.0.0	MIT	runtime / optional
+has-symbols	1.1.0	MIT	runtime / optional
+has-tostringtag	1.0.2	MIT	dev
+hasown	2.0.4	MIT	runtime / optional
+hermes-estree	0.29.1	MIT	runtime / optional
+hermes-estree	0.32.0	MIT	runtime / optional
+hermes-parser	0.29.1	MIT	runtime / optional
+hermes-parser	0.32.0	MIT	runtime / optional
+hosted-git-info	7.0.2	ISC	runtime / optional
+http-errors	2.0.1	MIT	runtime / optional
+https-proxy-agent	7.0.6	MIT	runtime / optional
+iconv-lite	0.7.3	MIT	runtime / optional
+ieee754	1.2.1	BSD-3-Clause	runtime / optional
+ignore	5.3.2	MIT	runtime / optional
+image-size	1.2.1	MIT	runtime / optional
+imurmurhash	0.1.4	MIT	runtime / optional
+inflight	1.0.6	ISC	runtime / optional
+inherits	2.0.4	ISC	runtime / optional
+ini	1.3.8	ISC	runtime / optional
+invariant	2.2.4	MIT	runtime / optional
+ipaddr.js	1.9.1	MIT	runtime / optional
+is-core-module	2.19.0	MIT	runtime / optional
+is-docker	2.2.1	MIT	runtime / optional
+is-fullwidth-code-point	3.0.0	MIT	runtime / optional
+is-number	7.0.0	MIT	runtime / optional
+is-promise	4.0.0	MIT	runtime / optional
+is-wsl	2.2.0	MIT	runtime / optional
+isexe	2.0.0	ISC	runtime / optional
+istanbul-lib-coverage	3.2.2	BSD-3-Clause	runtime / optional
+istanbul-lib-instrument	5.2.1	BSD-3-Clause	runtime / optional
+jest-environment-node	29.7.0	MIT	runtime / optional
+jest-get-type	29.6.3	MIT	runtime / optional
+jest-haste-map	29.7.0	MIT	runtime / optional
+jest-message-util	29.7.0	MIT	runtime / optional
+jest-mock	29.7.0	MIT	runtime / optional
+jest-regex-util	29.6.3	MIT	runtime / optional
+jest-util	29.7.0	MIT	runtime / optional
+jest-validate	29.7.0	MIT	runtime / optional
+jest-worker	29.7.0	MIT	runtime / optional
+jimp-compact	0.16.1	MIT	runtime / optional
+jiti	2.7.0	MIT	runtime / optional
+js-tokens	4.0.0	MIT	runtime / optional
+js-yaml	3.15.3	MIT	runtime / optional
+js-yaml	4.3.3	MIT	runtime / optional
+jsc-safe-url	0.2.4	0BSD	runtime / optional
+jsesc	3.1.0	MIT	runtime / optional
+json-bigint	1.0.0	MIT	runtime / optional
+json5	2.2.3	MIT	runtime / optional
+jsonwebtoken	9.0.3	MIT	runtime / optional
+jwa	2.0.2	MIT	runtime / optional
+jws	4.0.1	MIT	runtime / optional
+kleur	3.0.3	MIT	runtime / optional
+lan-network	0.2.1	MIT	runtime / optional
+leven	3.1.0	MIT	runtime / optional
+lighthouse-logger	1.4.2	Apache-2.0	runtime / optional
+lightningcss	1.33.0	MPL-2.0	runtime / optional
+lightningcss-android-arm64	1.33.0	MPL-2.0	runtime / optional
+lightningcss-darwin-arm64	1.33.0	MPL-2.0	runtime / optional
+lightningcss-darwin-x64	1.33.0	MPL-2.0	runtime / optional
+lightningcss-freebsd-x64	1.33.0	MPL-2.0	runtime / optional
+lightningcss-linux-arm-gnueabihf	1.33.0	MPL-2.0	runtime / optional
+lightningcss-linux-arm64-gnu	1.33.0	MPL-2.0	runtime / optional
+lightningcss-linux-arm64-musl	1.33.0	MPL-2.0	runtime / optional
+lightningcss-linux-x64-gnu	1.33.0	MPL-2.0	runtime / optional
+lightningcss-linux-x64-musl	1.33.0	MPL-2.0	runtime / optional
+lightningcss-win32-arm64-msvc	1.33.0	MPL-2.0	runtime / optional
+lightningcss-win32-x64-msvc	1.33.0	MPL-2.0	runtime / optional
+lines-and-columns	1.2.4	MIT	runtime / optional
+locate-path	5.0.0	MIT	runtime / optional
+lodash.debounce	4.0.8	MIT	runtime / optional
+lodash.includes	4.3.0	MIT	runtime / optional
+lodash.isboolean	3.0.3	MIT	runtime / optional
+lodash.isinteger	4.0.4	MIT	runtime / optional
+lodash.isnumber	3.0.3	MIT	runtime / optional
+lodash.isplainobject	4.0.6	MIT	runtime / optional
+lodash.isstring	4.0.1	MIT	runtime / optional
+lodash.once	4.1.1	MIT	runtime / optional
+lodash.throttle	4.1.1	MIT	runtime / optional
+log-symbols	2.2.0	MIT	runtime / optional
+loose-envify	1.4.0	MIT	runtime / optional
+lru-cache	10.4.3	ISC	runtime / optional
+lru-cache	11.6.4	BlueOak-1.0.0	runtime / optional
+lru-cache	5.1.1	ISC	runtime / optional
+lucide-react	0.544.0	ISC	runtime / optional
+makeerror	1.0.12	BSD-3-Clause	runtime / optional
+marky	1.3.0	Apache-2.0	runtime / optional
+math-intrinsics	1.1.0	MIT	runtime / optional
+media-typer	1.1.1	MIT	runtime / optional
+memoize-one	5.2.1	MIT	runtime / optional
+merge-descriptors	2.0.0	MIT	runtime / optional
+merge-stream	2.0.0	MIT	runtime / optional
+methods	1.1.2	MIT	dev
+metro	0.83.3	MIT	runtime / optional
+metro-babel-transformer	0.83.3	MIT	runtime / optional
+metro-cache	0.83.3	MIT	runtime / optional
+metro-cache-key	0.83.3	MIT	runtime / optional
+metro-config	0.83.3	MIT	runtime / optional
+metro-core	0.83.3	MIT	runtime / optional
+metro-file-map	0.83.3	MIT	runtime / optional
+metro-minify-terser	0.83.3	MIT	runtime / optional
+metro-resolver	0.83.3	MIT	runtime / optional
+metro-runtime	0.83.3	MIT	runtime / optional
+metro-source-map	0.83.3	MIT	runtime / optional
+metro-symbolicate	0.83.3	MIT	runtime / optional
+metro-transform-plugins	0.83.3	MIT	runtime / optional
+metro-transform-worker	0.83.3	MIT	runtime / optional
+micromatch	4.0.8	MIT	runtime / optional
+mime	1.6.0	MIT	runtime / optional
+mime	2.6.0	MIT	dev
+mime-db	1.52.0	MIT	dev
+mime-db	1.52.0	MIT	runtime / optional
+mime-db	1.54.0	MIT	runtime / optional
+mime-types	2.1.35	MIT	dev
+mime-types	2.1.35	MIT	runtime / optional
+mime-types	3.0.2	MIT	runtime / optional
+mimic-fn	1.2.0	MIT	runtime / optional
+minimatch	10.2.6	BlueOak-1.0.0	runtime / optional
+minimatch	3.1.5	ISC	runtime / optional
+minimatch	9.0.9	ISC	runtime / optional
+minimist	1.2.8	MIT	runtime / optional
+minipass	7.1.3	BlueOak-1.0.0	runtime / optional
+minizlib	3.1.0	MIT	runtime / optional
+mkdirp	1.0.4	MIT	runtime / optional
+ms	2.0.0	MIT	runtime / optional
+ms	2.1.3	MIT	runtime / optional
+mz	2.7.0	MIT	runtime / optional
+nanoid	3.3.20	MIT	runtime / optional
+negotiator	0.6.5	MIT	runtime / optional
+negotiator	1.1.0	MIT	runtime / optional
+nested-error-stacks	2.0.1	MIT	runtime / optional
+node-domexception	1.0.0	MIT	runtime / optional
+node-fetch	3.3.2	MIT	runtime / optional
+node-fetch-native	1.6.7	MIT	runtime / optional
+node-forge	1.4.5	(BSD-3-Clause OR GPL-2.0)	runtime / optional
+node-int64	0.4.0	MIT	runtime / optional
+node-releases	2.0.70	MIT	runtime / optional
+normalize-path	3.0.0	MIT	runtime / optional
+npm-package-arg	11.0.3	ISC	runtime / optional
+nullthrows	1.1.1	MIT	runtime / optional
+nypm	0.6.12	MIT	runtime / optional
+ob1	0.83.3	MIT	runtime / optional
+object-assign	4.1.1	MIT	runtime / optional
+object-inspect	1.14.0	MIT	runtime / optional
+ohash	2.0.12	MIT	runtime / optional
+on-finished	2.3.0	MIT	runtime / optional
+on-finished	2.4.2	MIT	runtime / optional
+on-headers	1.1.0	MIT	runtime / optional
+once	1.4.0	ISC	runtime / optional
+onetime	2.0.1	MIT	runtime / optional
+open	7.4.2	MIT	runtime / optional
+open	8.4.2	MIT	runtime / optional
+ora	3.4.0	MIT	runtime / optional
+p-limit	2.3.0	MIT	runtime / optional
+p-limit	3.1.0	MIT	runtime / optional
+p-locate	4.1.0	MIT	runtime / optional
+p-try	2.2.0	MIT	runtime / optional
+parse-png	2.1.0	MIT	runtime / optional
+parseurl	1.3.3	MIT	runtime / optional
+path-exists	4.0.0	MIT	runtime / optional
+path-is-absolute	1.0.1	MIT	runtime / optional
+path-key	3.1.1	MIT	runtime / optional
+path-parse	1.0.7	MIT	runtime / optional
+path-scurry	2.0.2	BlueOak-1.0.0	runtime / optional
+path-to-regexp	8.4.2	MIT	runtime / optional
+pathe	2.0.3	MIT	runtime / optional
+perfect-debounce	1.0.0	MIT	runtime / optional
+picocolors	1.1.1	ISC	runtime / optional
+picomatch	2.3.2	MIT	runtime / optional
+picomatch	4.0.7	MIT	runtime / optional
+pirates	4.0.7	MIT	runtime / optional
+pkg-types	2.4.0	MIT	runtime / optional
+plist	3.1.1	MIT	runtime / optional
+pngjs	3.4.0	MIT	runtime / optional
+postcss	8.4.49	MIT	runtime / optional
+postcss	8.5.35	MIT	dev
+prettier	3.10.3	MIT	dev
+pretty-bytes	5.6.0	MIT	runtime / optional
+pretty-format	29.7.0	MIT	runtime / optional
+prisma	6.19.2	Apache-2.0	runtime / optional
+proc-log	4.2.0	ISC	runtime / optional
+progress	2.0.3	MIT	runtime / optional
+promise	8.3.0	MIT	runtime / optional
+prompts	2.4.2	MIT	runtime / optional
+proxy-addr	2.0.8	MIT	runtime / optional
+punycode	2.3.1	MIT	runtime / optional
+pure-rand	6.1.0	MIT	runtime / optional
+qrcode-terminal	0.11.0	Apache-2.0	runtime / optional
+qs	6.17.2	BSD-3-Clause	runtime / optional
+queue	6.0.2	MIT	runtime / optional
+range-parser	1.2.1	MIT	runtime / optional
+range-parser	1.3.0	MIT	runtime / optional
+raw-body	3.0.2	MIT	runtime / optional
+rc	1.2.8	(BSD-2-Clause OR MIT OR Apache-2.0)	runtime / optional
+rc9	2.1.2	MIT	runtime / optional
+react	19.1.0	MIT	runtime / optional
+react-devtools-core	6.1.5	MIT	runtime / optional
+react-dom	19.1.0	MIT	runtime / optional
+react-is	18.3.1	MIT	runtime / optional
+react-native	0.81.5	MIT	runtime / optional
+react-native-safe-area-context	5.6.2	MIT	runtime / optional
+react-refresh	0.14.2	MIT	runtime / optional
+readdirp	4.1.2	MIT	runtime / optional
+regenerate	1.5.0	MIT	runtime / optional
+regenerate-unicode-properties	10.3.0	MIT	runtime / optional
+regenerator-runtime	0.13.11	MIT	runtime / optional
+regexpu-core	6.6.0	MIT	runtime / optional
+regjsgen	0.9.0	MIT	runtime / optional
+regjsparser	1.0.2	BSD-2-Clause	runtime / optional
+require-directory	2.1.1	MIT	runtime / optional
+require-from-string	2.0.2	MIT	runtime / optional
+requireg	0.2.2	MIT	runtime / optional
+resolve	1.22.14	MIT	runtime / optional
+resolve	1.7.1	MIT	runtime / optional
+resolve-from	5.0.0	MIT	runtime / optional
+resolve-workspace-root	2.0.1	MIT	runtime / optional
+resolve.exports	2.0.4	MIT	runtime / optional
+restore-cursor	2.0.0	MIT	runtime / optional
+rimraf	3.0.2	ISC	runtime / optional
+rollup	4.71.1	MIT	dev
+router	2.3.0	MIT	runtime / optional
+safe-buffer	5.2.1	MIT	runtime / optional
+safer-buffer	2.1.2	MIT	runtime / optional
+sax	2.0.0	BlueOak-1.0.0	runtime / optional
+scheduler	0.26.0	MIT	runtime / optional
+semver	6.3.2	ISC	runtime / optional
+semver	7.8.6	ISC	runtime / optional
+send	0.19.2	MIT	runtime / optional
+send	1.2.1	MIT	runtime / optional
+serialize-error	2.1.0	MIT	runtime / optional
+serve-static	1.16.3	MIT	runtime / optional
+serve-static	2.2.1	MIT	runtime / optional
+setprototypeof	1.2.0	ISC	runtime / optional
+shebang-command	2.0.0	MIT	runtime / optional
+shebang-regex	3.0.0	MIT	runtime / optional
+shell-quote	1.12.0	MIT	runtime / optional
+side-channel	1.1.1	MIT	runtime / optional
+side-channel-list	1.0.1	MIT	runtime / optional
+side-channel-map	1.0.1	MIT	runtime / optional
+side-channel-weakmap	1.0.2	MIT	runtime / optional
+signal-exit	3.0.7	ISC	runtime / optional
+simple-plist	1.3.1	MIT	runtime / optional
+sisteransi	1.0.5	MIT	runtime / optional
+slash	3.0.0	MIT	runtime / optional
+slugify	1.6.9	MIT	runtime / optional
+source-map	0.5.7	BSD-3-Clause	runtime / optional
+source-map	0.6.1	BSD-3-Clause	runtime / optional
+source-map-js	1.3.0	BSD-3-Clause	runtime / optional
+source-map-support	0.5.21	MIT	runtime / optional
+sprintf-js	1.0.3	BSD-3-Clause	runtime / optional
+stack-utils	2.0.6	MIT	runtime / optional
+stackframe	1.3.4	MIT	runtime / optional
+stacktrace-parser	0.1.11	MIT	runtime / optional
+statuses	1.5.0	MIT	runtime / optional
+statuses	2.0.2	MIT	runtime / optional
+stream-buffers	2.2.0	Unlicense	runtime / optional
+string-width	4.2.3	MIT	runtime / optional
+strip-ansi	5.2.0	MIT	runtime / optional
+strip-ansi	6.0.1	MIT	runtime / optional
+strip-json-comments	2.0.1	MIT	runtime / optional
+structured-headers	0.4.1	MIT	runtime / optional
+sucrase	3.35.1	MIT	runtime / optional
+superagent	10.4.2	MIT	dev
+supertest	7.3.2	MIT	dev
+supports-color	5.5.0	MIT	runtime / optional
+supports-color	7.2.0	MIT	runtime / optional
+supports-color	8.1.1	MIT	runtime / optional
+supports-hyperlinks	2.3.0	MIT	runtime / optional
+supports-preserve-symlinks-flag	1.0.0	MIT	runtime / optional
+tar	7.5.24	BlueOak-1.0.0	runtime / optional
+terminal-link	2.1.1	MIT	runtime / optional
+terser	5.51.4	BSD-2-Clause	runtime / optional
+test-exclude	6.0.0	ISC	runtime / optional
+thenify	3.3.1	MIT	runtime / optional
+thenify-all	1.6.0	MIT	runtime / optional
+throat	5.0.0	MIT	runtime / optional
+tinyexec	1.6.0	MIT	runtime / optional
+tinyglobby	0.2.17	MIT	runtime / optional
+tmpl	1.0.5	BSD-3-Clause	runtime / optional
+to-regex-range	5.0.1	MIT	runtime / optional
+toidentifier	1.0.1	MIT	runtime / optional
+ts-interface-checker	0.1.13	Apache-2.0	runtime / optional
+tsx	4.23.16	MIT	dev
+type-detect	4.0.8	MIT	runtime / optional
+type-fest	0.21.3	(MIT OR CC0-1.0)	runtime / optional
+type-fest	0.7.1	(MIT OR CC0-1.0)	runtime / optional
+type-is	2.1.0	MIT	runtime / optional
+typescript	5.9.3	Apache-2.0	runtime / optional
+undici	6.29.2	MIT	runtime / optional
+undici-types	6.21.0	MIT	runtime / optional
+unicode-canonical-property-names-ecmascript	2.0.1	MIT	runtime / optional
+unicode-match-property-ecmascript	2.0.0	MIT	runtime / optional
+unicode-match-property-value-ecmascript	2.2.1	MIT	runtime / optional
+unicode-property-aliases-ecmascript	2.2.0	MIT	runtime / optional
+unpipe	1.0.0	MIT	runtime / optional
+update-browserslist-db	1.4.0	MIT	runtime / optional
+utils-merge	1.0.1	MIT	runtime / optional
+validate-npm-package-name	5.0.1	ISC	runtime / optional
+vary	1.1.2	MIT	runtime / optional
+vite	7.3.8	MIT	dev
+vlq	1.0.1	MIT	runtime / optional
+walker	1.0.8	Apache-2.0	runtime / optional
+wcwidth	1.0.1	MIT	runtime / optional
+web-streams-polyfill	3.3.3	MIT	runtime / optional
+webidl-conversions	5.0.0	BSD-2-Clause	runtime / optional
+whatwg-fetch	3.6.20	MIT	runtime / optional
+whatwg-url-without-unicode	8.0.0-3	MIT	runtime / optional
+which	2.0.2	ISC	runtime / optional
+wonka	6.3.6	MIT	runtime / optional
+wrap-ansi	7.0.0	MIT	runtime / optional
+wrappy	1.0.2	ISC	runtime / optional
+write-file-atomic	4.0.2	ISC	runtime / optional
+ws	6.2.9	MIT	runtime / optional
+ws	7.5.16	MIT	runtime / optional
+ws	8.23.4	MIT	runtime / optional
+xcode	4.0.0	Apache-2.0	runtime / optional
+xml2js	0.6.0	MIT	runtime / optional
+xmlbuilder	11.0.1	MIT	runtime / optional
+xmlbuilder	15.1.1	MIT	runtime / optional
+y18n	5.0.8	ISC	runtime / optional
+yallist	3.1.1	ISC	runtime / optional
+yallist	5.0.0	BlueOak-1.0.0	runtime / optional
+yaml	2.9.1	ISC	runtime / optional
+yargs	17.7.3	MIT	runtime / optional
+yargs-parser	21.1.1	ISC	runtime / optional
+yocto-queue	0.1.0	MIT	runtime / optional
+zod	4.6.7	MIT	runtime / optional

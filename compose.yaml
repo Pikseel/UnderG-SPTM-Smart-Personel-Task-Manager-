@@ -26,6 +26,8 @@ services:
       DATABASE_URL: &database_url "postgresql://sptm:${POSTGRES_PASSWORD:-sptm_local}@db:5432/sptm"
       DIRECT_URL: *database_url
       SESSION_SECRET: ${SESSION_SECRET:-}
+      DATA_KEY: ${DATA_KEY:-}
+      DATA_KEY_FILE: /workspace/keys/data.key
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       OWNER_EMAIL: ${OWNER_EMAIL:-}
       OWNER_TIMEZONE: ${OWNER_TIMEZONE:-Europe/Istanbul}
@@ -37,12 +39,16 @@ services:
         if [ -z "$$SESSION_SECRET" ]; then
           export SESSION_SECRET=$$(openssl rand -hex 48)
         fi
+        if [ -z "$$DATA_KEY" ] && [ ! -e "$$DATA_KEY_FILE" ]; then
+          (umask 077 && openssl rand -hex 32 > "$$DATA_KEY_FILE")
+        fi
         npm run db:migrate
         exec npm run dev:api
     ports:
       - "127.0.0.1:${PORT:-3000}:3000"
     volumes:
       - ./apps/api/src:/workspace/apps/api/src:ro
+      - fieldkeys:/workspace/keys
       - ./packages/contracts:/workspace/packages/contracts:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/session').then(r => process.exit(r.status === 401 ? 0 : 1)).catch(() => process.exit(1))"]
@@ -74,3 +80,4 @@ services:
       retries: 12
 volumes:
   pgdata:
+  fieldkeys:
