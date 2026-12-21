@@ -11,8 +11,11 @@ import * as SecureStore from "expo-secure-store";
 import {
   GoogleSignin,
   GoogleSigninButton,
+  isErrorWithCode,
   isSuccessResponse,
+  statusCodes,
 } from "@react-native-google-signin/google-signin";
+import { useState } from "react";
 import { ApiClient, useAccount } from "../../../packages/client-core";
 import { screens, type Screen } from "../../../packages/contracts";
 import { features } from "./features";
@@ -28,9 +31,15 @@ const key = "sptm.session";
 const api = new ApiClient(url, {
   get: () => SecureStore.getItemAsync(key),
   set: (token) => SecureStore.setItemAsync(key, token),
-  clear: () => SecureStore.deleteItemAsync(key),
+  async clear() {
+    await SecureStore.deleteItemAsync(key);
+    if (webClientId && GoogleSignin.hasPreviousSignIn()) {
+      await GoogleSignin.signOut();
+    }
+  },
 });
 function Planner() {
+  const [choosingAccount, setChoosingAccount] = useState(false);
   const {
     session,
     screen,
@@ -44,16 +53,34 @@ function Planner() {
   } = useAccount(api);
   const Feature = features[screen];
   async function login() {
+    if (choosingAccount || busy) return;
+    setChoosingAccount(true);
+    setError("");
     try {
       await GoogleSignin.hasPlayServices();
       const result = await GoogleSignin.signIn();
       if (!isSuccessResponse(result)) return;
-      if (!result.data.idToken) throw new Error();
+      if (!result.data.idToken) {
+        setError(
+          "Kimlik doğrulanamadı. Web OAuth istemci kimliğini kontrol edin.",
+        );
+        return;
+      }
       await signIn(result.data.idToken);
-    } catch {
+    } catch (error) {
+      const code = isErrorWithCode(error) ? error.code : undefined;
+      if (
+        code === statusCodes.SIGN_IN_CANCELLED ||
+        code === statusCodes.IN_PROGRESS
+      )
+        return;
       setError(
-        "Google ile giriş başlatılamadı. Cihaz ayarlarını kontrol edin.",
+        code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE
+          ? "Google Play Hizmetleri kullanılamıyor. Cihazdaki sürümü kontrol edin."
+          : "Google ile giriş başlatılamadı. Bağlantıyı ve Android OAuth ayarlarını kontrol edin.",
       );
+    } finally {
+      setChoosingAccount(false);
     }
   }
   return (
@@ -140,6 +167,7 @@ function Planner() {
               <ActivityIndicator color="#245a46" />
             ) : webClientId ? (
               <GoogleSigninButton
+                disabled={choosingAccount}
                 size={GoogleSigninButton.Size.Wide}
                 onPress={login}
               />

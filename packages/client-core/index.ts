@@ -26,6 +26,10 @@ export class ApiClient {
     private store?: TokenStore,
   ) {}
   onExpired?: () => void;
+  async clearSession() {
+    this.onExpired?.();
+    await this.store?.clear();
+  }
   async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     const token = await this.store?.get();
     const response = await fetch(this.base + path, {
@@ -38,10 +42,7 @@ export class ApiClient {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!response.ok) {
-      if (response.status === 401) {
-        this.onExpired?.();
-        await this.store?.clear();
-      }
+      if (response.status === 401) await this.clearSession();
       const data = await response.json().catch(() => null);
       throw new RequestError(
         response.status,
@@ -87,15 +88,13 @@ export class ApiClient {
   }
   async removeAccount(updatedAt: string) {
     await this.call("deleteAllData", undefined, { updatedAt, confirmed: true });
-    this.onExpired?.();
-    await this.store?.clear();
+    await this.clearSession();
   }
   async signOut() {
-    try {
-      await this.call("signOut", undefined, undefined);
-    } finally {
-      await this.store?.clear();
-    }
+    // The server clears an HttpOnly cookie. Android keeps its bearer token locally.
+    if (this.store) return this.clearSession();
+    await this.call("signOut", undefined, undefined);
+    this.onExpired?.();
   }
 }
 export type ScreenProps = {
@@ -140,11 +139,15 @@ export function useAccount(api: ApiClient) {
   useEffect(() => {
     if (!session) return;
     const timer = setTimeout(
-      reset,
+      () => {
+        void api
+          .clearSession()
+          .catch(() => setError("Cihazdaki oturum temizlenemedi."));
+      },
       Math.max(0, Date.parse(session.expiresAt) - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [session]);
+  }, [session, api]);
   return {
     session,
     screen,
