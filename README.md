@@ -7,7 +7,15 @@ CSE443 Object Oriented Analysis and Design term project, Gebze Technical Univers
 
 ## Application development
 
-[Setup and deployment](docs/SETUP.md) ? [HTTP API](docs/API.md)
+[Docker setup and team workflow](docs/SETUP.md) · [HTTP API](docs/API.md)
+
+Start PostgreSQL, the API and the web app from the repository root with Docker Compose.
+
+```sh
+docker compose up --build -d --wait
+```
+
+Open [localhost:5173](http://localhost:5173). Google sign-in requires a Web OAuth client ID as described in the setup guide. The database volume is local to each developer.
 
 The four-person implementation plan, starting with Abdullah's shared foundation, is in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md). It assigns module ownership, dependencies and acceptance criteria from the RAD/SDD; application development has not yet been completed.
 

@@ -14,5 +14,63 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  api:
+    build:
+      context: .
+      target: api
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: &database_url "postgresql://sptm:${POSTGRES_PASSWORD:-sptm_local}@db:5432/sptm"
+      DIRECT_URL: *database_url
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+      OWNER_TIMEZONE: ${OWNER_TIMEZONE:-Europe/Istanbul}
+      WEB_ORIGIN: "http://localhost:${WEB_PORT:-5173}"
+    command:
+      - sh
+      - -ec
+      - |
+        if [ -z "$$SESSION_SECRET" ]; then
+          export SESSION_SECRET=$$(openssl rand -hex 48)
+        fi
+        npm run db:migrate
+        exec npm run dev:api
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - ./apps/api/src:/workspace/apps/api/src:ro
+      - ./packages/contracts:/workspace/packages/contracts:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/session').then(r => process.exit(r.status === 401 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
+  web:
+    build:
+      context: .
+      target: web
+    init: true
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_PROXY_TARGET: http://api:3000
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:5173"
+    volumes:
+      - ./apps/web/src:/workspace/apps/web/src:ro
+      - ./packages/contracts:/workspace/packages/contracts:ro
+      - ./packages/client-core:/workspace/packages/client-core:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
 volumes:
   pgdata:

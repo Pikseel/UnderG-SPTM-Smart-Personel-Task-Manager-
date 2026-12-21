@@ -1,18 +1,66 @@
 # SPTM geliştirme ortamı
 
-Node.js 22 ve npm kullanın. Uygulamayı yönetilen PostgreSQL ile çalıştırmak için bilgisayarınızda Docker gerekmez. Web ve Android yalnızca Express API'ye bağlanır.
+## İlk kurulum
 
-1. Kök dizinde `npm ci` çalıştırın ve `.env.example` dosyasını `.env` olarak kopyalayın.
-2. PostgreSQL sağlayıcısının bağlantı ekranından TLS kullanan bağlantı adresini alın. Uygulamanın veritabanını diğer projelerden ayırın. API için havuzlu adresi `DATABASE_URL`, Prisma migration için doğrudan adresi `DIRECT_URL` olarak tanımlayın. İki adres de aynı veritabanını ve şemayı göstermeli. Paroladaki özel karakterleri URL biçiminde kodlayın. Gerçek adresler Git'e girmez.
-3. `SESSION_SECRET` için rastgele en az 32 bayt kullanın. Örneğin `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Google Web OAuth istemci kimliğini `GOOGLE_CLIENT_ID`, izinli hesabı `OWNER_EMAIL` olarak tanımlayın. Google OAuth ayarlarında `WEB_ORIGIN` adresine izin verin. İlk yetkili girişte Google subject kaydedilir. Sonraki oturumlar bu kimliğe bağlıdır.
-4. `npm run db:generate` ve ardından `npm run db:migrate` çalıştırın. Paylaşılan veritabanında migration işlemini bir kişi yürütür. `npm run dev:api` ve ayrı terminalde `npm run dev:web` çalıştırın. Web adresi http://localhost:5173. Google ile ilk girişten sonra isteğe bağlı `npm run db:seed` iki örnek bağlam ekler.
-5. Android için `apps/mobile/.env.example` dosyasını aynı klasörde `.env` olarak kopyalayın. API adresinin sonuna `/api` ekleyin. Google Android istemcisi için paket adı `com.underg.sptm` ve imza SHA-1'i kaydedin. EXPO_PUBLIC_GOOGLE_CLIENT_ID alanına Web istemci kimliğini yazın. Android SDK ve emülatör veya cihazla `npm run android -w @sptm/mobile` kullanın. Google Sign-In yerel modül gerektirdiği için Expo Go kullanılamaz.
-6. `npm run typecheck`, `npm test`, `npm run build`, `npm run bundle:android` ile doğrulayın. Android dışa aktarımı JavaScript paketidir. APK ve gerçek cihazda Google girişi ayrıca sınanır.
+Git ve Docker Compose v2 içeren Docker Desktop yeterli. Windows'ta Linux konteynerlerini kullanın ve Docker motorunun açılmasını bekleyin. Depoyu zaten klonladıysanız Docker dosyalarını içeren dalın kök klasöründe yalnızca son komutu çalıştırın.
 
-## Bulut dağıtımı
+```sh
+git clone --branch feature/abdullah-foundation https://github.com/Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-.git sptm
+cd sptm
+docker compose up --build -d --wait
+```
 
-Web ve Express işlevi Vercel'de aynı alan adını kullanır. Proje kökü repo köküdür. `vercel.json` web çıktısını ve API yönlendirmesini tanımlar. Önce migration'ı güvenilir bir geliştirme ortamından uygulayın. Vercel çalışma ortamına yalnızca `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `SESSION_SECRET`, `OWNER_EMAIL`, `OWNER_TIMEZONE` ve üretim HTTPS adresi olan `WEB_ORIGIN` değerlerini tanımlayın. SECRET ve DATABASE_URL değerlerini istemciye açmayın. Google OAuth ayarlarında aynı üretim adresini ekleyin. Üretim ortamında eksik kimlik bilgileriyle API istekleri 503 döner.
+Tarayıcıda [http://localhost:5173](http://localhost:5173) adresini açın. İlk çalıştırma internet gerektirir. Docker bağımlılıkları kurar, PostgreSQL'i başlatır ve Prisma migration'larını uygular. API hazır olunca web başlar. Her ekip üyesi kendi veritabanında çalışır. Bilgisayarlar arasında kayıtlar paylaşılmaz.
 
-Dakikalık zamanlayıcı kalıcı Node sürecinde `npm start` ile çalışır. Vercel işlevi arka planda sürekli çalışan bir süreç sağlamaz. Dakikalık görevler için ayrı bir zamanlayıcı kurulmadan otomatik gün devri ve bildirim teslimi doğrulanmış sayılmaz. Takvim, bildirim ve gün devri servisleri ilgili modüller geliştirildiğinde bağlanacaktır.
+| Servis | Yerel adres | Kontrol |
+|---|---|---|
+| Web | http://localhost:5173 | Giriş ekranı |
+| Express | http://localhost:3000/api/session | Oturumsuz istek 401 döner |
+| PostgreSQL 16 | 127.0.0.1, port 55432 | Veritabanı ve kullanıcı adı `sptm` |
+
+Tüm portlar yalnızca bu bilgisayara açılır. Web, `/api` isteklerini Docker ağındaki Express servisine iletir. API ile veritabanı aynı ağda `db:5432` üzerinden haberleşir.
+
+## Google ile oturum açma
+
+Servisleri başlatmak için `.env` gerekmez. Gerçek giriş için ekipten Google **Web OAuth istemci kimliğini** alın. Bu kimlik tek başına Google hesabına erişim vermez. OAuth yapılandırmasında izin verilen JavaScript kaynağına `http://localhost:5173` eklenmelidir.
+
+1. Proje kökünde `.env` yoksa `.env.example` dosyasını `.env` adıyla kopyalayın. Mevcut dosyanızı koruyun.
+2. `GOOGLE_CLIENT_ID` alanına Web istemci kimliğini, `OWNER_EMAIL` alanına kendi Google e-posta adresinizi yazın. OAuth istemci sırrını kullanmayın.
+3. `docker compose up -d --wait` çalıştırıp sayfayı yenileyin. İlk yetkili Google hesabı yerel veritabanının sahibi olur. Sonradan `OWNER_EMAIL` alanını değiştirmek mevcut sahibin kimliğini değiştirmez.
+4. İsterseniz girişten sonra `docker compose exec api npm run db:seed` ile Ev ve Okul bağlamlarını oluşturabilirsiniz.
+
+Boş `SESSION_SECRET` için API konteyneri her başlangıçta rastgele bir anahtar üretir. Yeniden başlatmada oturumu korumak için `docker compose exec api openssl rand -hex 48` çıktısını yalnızca kendi `.env` dosyanızdaki `SESSION_SECRET` alanına yazın. Gerçek anahtarları ve `.env` dosyanızı paylaşmayın.
+
+## Ekip çalışması
+
+Her geliştirici başlangıç dalından kendi dalını oluşturur. Başlangıç kodu `main` ile birleştirildiğinde yeni dalları güncel `main` üzerinden açın. Kendi dalınıza geçtikten sonra takım arkadaşlarınızın farklı dallardaki değişikliklerini almak için o dalı ayrıca birleştirmeniz gerekir. `git pull --ff-only` yalnızca takip ettiğiniz dalı günceller.
+
+```sh
+git pull --ff-only
+docker compose up --build -d --wait
+docker compose ps
+```
+
+API ve web kaynakları ile ortak paketlerdeki değişiklikler geliştirme konteynerlerine bağlanır. Docker Desktop dosya değişikliğini iletmezse `docker compose restart api web` kullanın. Bağımlılık, Dockerfile, Prisma şeması veya migration değişince yeniden `--build` çalıştırın. Şema değişikliğine ilgili migration dosyasını da ekleyin.
+
+| İşlem | Komut |
+|---|---|
+| Logları izle | `docker compose logs -f api web` |
+| API testlerini çalıştır | `docker compose exec -e SPTM_TEST_DB=1 api npm test` |
+| Migration durumunu kontrol et | `docker compose exec api npx prisma migrate status` |
+| Verileri koruyarak durdur | `docker compose down` |
+| Tekrar aç | `docker compose up -d --wait` |
+
+PostgreSQL testleri geçici bir şema oluşturur ve iş bitince yalnızca bu şemayı kaldırır. Uygulama verisi `pgdata` biriminde kalır. **`docker compose down -v` yerel verilerinizi siler.** Proje klasörünün adı değişirse Compose farklı bir birim kullanabilir.
+
+Bir port doluysa `.env` içinde `WEB_PORT`, `PORT` veya `POSTGRES_PORT` değerini değiştirin. Web portu değişirse Google izinlerine yeni yerel adresi de ekleyin. Docker dışından Prisma çalıştırıyorsanız `DATABASE_URL` ve `DIRECT_URL` yerel veritabanı portuyla aynı olmalıdır. Compose bu iki adresi kendi ağına göre otomatik ayarlar.
+
+## Android ve Docker dışı araçlar
+
+Android istemcisi bilgisayardaki API'yi kullanır. Uygulama emülatörde veya cihazda çalışır. Bu adımlar web geliştirmesi için gerekmez.
+
+- Node.js 22, Android SDK ve JDK ile proje kökünde `npm ci` çalıştırın. `apps/mobile/.env.example` dosyasını aynı klasöre `.env` adıyla kopyalayın. Emülatör için `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000/api` kullanın. USB ile bağlı cihaz için `adb reverse tcp:3000 tcp:3000` çalıştırıp `http://127.0.0.1:3000/api` kullanabilirsiniz.
+- Google Android istemcisi için `com.underg.sptm` paketini ve imza SHA-1'ini kaydedin. `EXPO_PUBLIC_GOOGLE_CLIENT_ID` alanına Web istemci kimliğini yazın. `npm run android -w @sptm/mobile` çalıştırın. Google Sign-In yerel modül gerektirdiğinden Expo Go yeterli değildir.
+- Tüm çalışma alanını kontrol etmek için `npm run db:generate`, `npm run typecheck`, `npm test`, `npm run build` ve `npm run bundle:android` çalıştırın. Android paketleme komutu JavaScript çıktısını üretir. Cihazda gerçek giriş ayrıca sınanır.
 
 [HTTP sözleşmesi](API.md) · [İş bölümü](../IMPLEMENTATION_PLAN.md)

@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: postgres:16-alpine
         env:
           POSTGRES_PASSWORD: ci
           POSTGRES_DB: sptm
@@ -27,5 +27,7 @@ jobs:
       - run: npm run db:migrate
       - run: npm run typecheck
       - run: npm test
+        env:
+          SPTM_TEST_DB: "1"
       - run: npm run build
       - run: npm run bundle:android

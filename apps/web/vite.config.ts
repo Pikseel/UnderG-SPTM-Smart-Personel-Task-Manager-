@@ -8,7 +8,10 @@ export default defineConfig(({ mode }) => {
     server: {
       strictPort: true,
       port: 5173,
-      proxy: { "/api": "http://127.0.0.1:" + (env.PORT || 3000) },
+      proxy: {
+        "/api": env.API_PROXY_TARGET || "http://127.0.0.1:" + (env.PORT || 3000),
+      },
+      watch: env.API_PROXY_TARGET ? { usePolling: true, interval: 500 } : undefined,
     },
   };
 });
