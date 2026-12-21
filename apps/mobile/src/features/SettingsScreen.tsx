@@ -1,4 +1,11 @@
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  TextInput,
+  Switch,
+  Pressable,
+  StyleSheet,
+} from "react-native";
 import { StorageAccessFramework as SAF } from "expo-file-system/legacy";
 import type { ScreenProps } from "../../../../packages/client-core";
 import {
@@ -81,6 +88,17 @@ export function SettingsScreen(props: ScreenProps) {
             )}
           </View>
         ))}
+      {s.switches.map(({ key, label, value, toggle }) => (
+        <View style={styles.switchRow} key={key}>
+          <Text style={[styles.label, { flex: 1 }]}>{label}</Text>
+          <Switch
+            accessibilityLabel={label}
+            disabled={s.busy}
+            value={value}
+            onValueChange={toggle}
+          />
+        </View>
+      ))}
       {button("Kaydet", s.save, !s.dirty)}
       {button("Yenile", s.refresh)}
       {s.busy ? <Text style={styles.label}>İşleniyor…</Text> : null}
@@ -125,6 +143,7 @@ export function SettingsScreen(props: ScreenProps) {
 const styles = StyleSheet.create({
   panel: { gap: 16, padding: 18, backgroundColor: "white", borderRadius: 18 },
   row: { gap: 8 },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   title: { fontSize: 21, fontWeight: "700", color: "#1c362e" },
   label: { fontSize: 16, lineHeight: 22, color: "#1c362e" },
   input: {

@@ -61,6 +61,16 @@ export function SettingsScreen(props: ScreenProps) {
                 )}
               </label>
             ))}
+          {s.switches.map(({ key, label, value, toggle }) => (
+            <label key={key} className="setting-switch">
+              <input
+                type="checkbox"
+                checked={value}
+                onChange={(event) => toggle(event.target.checked)}
+              />
+              {label}
+            </label>
+          ))}
         </fieldset>
         <div className="pref-head">
           <button className="primary" disabled={s.busy || !s.dirty}>

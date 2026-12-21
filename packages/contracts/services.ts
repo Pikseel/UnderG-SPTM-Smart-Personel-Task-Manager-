@@ -1,4 +1,4 @@
-import type { Session, LoginResponse, Settings } from "./index";
+import type { Session, LoginResponse, Settings, SettingsView } from "./index";
 export type TaskStatus =
   "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "DEFERRED";
 export type PriorityClass = "A" | "B" | "C";
@@ -376,8 +376,8 @@ export interface Operations {
   signIn: { params: undefined; input: Login; output: LoginResponse };
   session: { params: undefined; input: undefined; output: Session };
   signOut: { params: undefined; input: undefined; output: void };
-  getSettings: { params: undefined; input: undefined; output: Settings };
-  saveSettings: { params: undefined; input: Settings; output: Settings };
+  getSettings: { params: undefined; input: undefined; output: SettingsView };
+  saveSettings: { params: undefined; input: Settings; output: SettingsView };
   exportData: { params: undefined; input: undefined; output: ExportFile };
   deleteAllData: { params: undefined; input: Confirm; output: void };
 }

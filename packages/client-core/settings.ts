@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
-import type { Settings, ExportFile } from "../contracts";
+import type {
+  Settings,
+  SettingsView,
+  SettingFeature,
+  ExportFile,
+} from "../contracts";
 import { type ScreenProps, RequestError } from "./index";
 
+const featureLabels: Record<SettingFeature, string> = {
+  prioritySuggestions: "Günlük öncelik önerileri",
+  weeklySuggestions: "Haftalık plan önerileri",
+  habitReminders: "Alışkanlık hatırlatmaları",
+};
 export const fields = [
   ["timeZone", "Saat dilimi", "text"],
   ["morningPlanningTime", "Günlük plan saati", "time"],
@@ -27,13 +37,17 @@ export function useSettings(
   { api, updateTimeZone }: ScreenProps,
   download: (archive: ExportFile) => Promise<boolean>,
 ) {
-  const [saved, setSaved] = useState<Settings>();
+  const [saved, setSaved] = useState<SettingsView>();
+  const [changes, setChanges] = useState<
+    Partial<Pick<Settings, SettingFeature>>
+  >({});
   const [form, setForm] = useState<Form>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [confirming, setConfirming] = useState(false);
-  function accept(settings: Settings) {
+  function accept(settings: SettingsView) {
+    setChanges({});
     setSaved(settings);
     setForm(formFor(settings));
     updateTimeZone(settings.timeZone);
@@ -69,6 +83,17 @@ export function useSettings(
     setError("");
     setConfirming(false);
   }
+  const switches = (saved?.supportedFeatures ?? []).map((key) => ({
+    key,
+    label: featureLabels[key],
+    value: changes[key] ?? saved![key],
+    toggle: (value: boolean) => {
+      setChanges((old) => ({ ...old, [key]: value }));
+      setStatus("");
+      setError("");
+      setConfirming(false);
+    },
+  }));
   function save() {
     if (!saved || !form) return;
     return run(async () => {
@@ -102,9 +127,11 @@ export function useSettings(
         setError("Geçerli bir saat dilimi girin. Örneğin Europe/Istanbul.");
         return;
       }
+      const { supportedFeatures: _, ...values } = saved;
       accept(
         await api.call("saveSettings", undefined, {
-          ...saved,
+          ...values,
+          ...changes,
           timeZone: timeZone.trim(),
           morningPlanningTime,
           weeklyReviewDay: Number(weeklyReviewDay),
@@ -119,9 +146,11 @@ export function useSettings(
   const dirty =
     !!saved &&
     !!form &&
-    fields.some(([key]) => form[key] !== String(saved[key]));
+    (switches.some((s) => s.value !== saved[s.key]) ||
+      fields.some(([key]) => form[key] !== String(saved[key])));
   return {
     form,
+    switches,
     busy,
     error,
     status,

@@ -14,12 +14,14 @@ import {
 import {
   readSettings,
   settingsInput,
+  settingsView,
   saveSettings,
 } from "./modules/account/settings";
 import {
   routes,
   type Session,
   type Settings,
+  type SettingFeature,
 } from "../../../packages/contracts";
 
 type Run = <T>(work: (scope: Scope) => Promise<T>) => Promise<T>;
@@ -37,6 +39,7 @@ export function createApp(
   config: Config & {
     cipher: FieldCipher;
     revoke?: Revoke;
+    supportedFeatures?: readonly SettingFeature[];
     reschedule?: (scope: Scope, settings: Settings) => Promise<void>;
   },
   modules: Register[] = [],
@@ -81,16 +84,22 @@ export function createApp(
     );
     signOut(req, res, next);
   });
+  const supported = config.supportedFeatures ?? [];
   api.get("/settings", async (_req, res) => {
-    res.json(await res.locals.run(readSettings));
+    res.json(settingsView(await res.locals.run(readSettings), supported));
   });
   api.put("/settings", async (req, res) => {
     const data = settingsInput.parse(req.body);
     res.json(
       await res.locals.run(async (scope) => {
-        const settings = await saveSettings(scope, data, config.clock.now());
+        const settings = await saveSettings(
+          scope,
+          data,
+          config.clock.now(),
+          supported,
+        );
         await config.reschedule?.(scope, settings);
-        return settings;
+        return settingsView(settings, supported);
       }),
     );
   });

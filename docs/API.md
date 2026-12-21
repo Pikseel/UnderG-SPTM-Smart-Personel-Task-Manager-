@@ -13,9 +13,9 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 
 - `GET /account/export` tek bir JSON dosyası döner. `formatVersion` değeri 1, `exportedAt` UTC, `records` ise tablo adıyla erişilen 30 dizidir. Kişisel metinler açık biçimdedir. Kimlik doğrulama verileri, eşitleme tokenları ve cihaz tokenları dosyaya eklenmez.
 - `DELETE /account` gövdesi `{"confirmed":true,"updatedAt":"…"}` biçimindedir. Zaman damgası son `GET /settings` sonucundan alınır. Yanlış onay 400, eski sürüm 409 döner. Başarılı işlemden sonra cihaz kayıtları ve sahip verileri silinir, mevcut oturumlar kullanılamaz. Yerel işlem tamamlandıktan sonra kayıtlı Google takvim erişimleri iptal edilmeye çalışılır. Sağlayıcıya erişim hatası yerel silmeyi engellemez.
-- Özellik anahtarları henüz desteklenmediği için kapalıdır. Mevcut modüller hatırlatıcı hesaplamaz. Saat dilimi, bildirim ön süreleri ve planlama saatleri kalıcıdır.
+- Ayarların GET ve PUT yanıtında isteğe bağlı `supportedFeatures` listesi, sunucunun etkinleştirdiği anahtarları bildirir. Web ve Android yalnızca bunları gösterir. Liste PUT gövdesine eklenmez. Bildirilmeyen bir özelliği açma isteği 400 döner. Servisler bağlanana kadar üç seçenek de kapalıdır. Saat dilimi, bildirim ön süreleri ve planlama saatleri kalıcıdır.
 
-| İşlem | Yöntem ve yol | Girdi | Yanıt | A0 |
+| İşlem | Yöntem ve yol | Girdi | Yanıt | Durum |
 |---|---|---|---|---|
 | getVision | `GET /vision` | - | Vision | 501 |
 | saveVision | `PUT /vision` | TextEdit | Vision | 501 |

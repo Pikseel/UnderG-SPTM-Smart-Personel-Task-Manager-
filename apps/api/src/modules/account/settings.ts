@@ -1,7 +1,13 @@
 import { z } from "zod";
-import type { Settings } from "../../../../../packages/contracts";
+import {
+  settingFeatures,
+  type SettingFeature,
+  type Settings,
+  type SettingsView,
+} from "../../../../../packages/contracts";
 import {
   checkWrite,
+  Failure,
   missing,
   nextVersion,
   type Scope,
@@ -27,10 +33,20 @@ export const settingsInput = z.strictObject({
   weeklyReviewDay: z.int().min(1).max(7),
   taskLeadMinutes: minutes,
   appointmentLeadMinutes: minutes,
-  prioritySuggestions: z.literal(false),
-  weeklySuggestions: z.literal(false),
-  habitReminders: z.literal(false),
+  prioritySuggestions: z.boolean(),
+  weeklySuggestions: z.boolean(),
+  habitReminders: z.boolean(),
 });
+export function settingsView(
+  settings: Settings,
+  supported: readonly SettingFeature[],
+): SettingsView {
+  const view: SettingsView = { ...settings };
+  if (supported.length) view.supportedFeatures = supported;
+  for (const key of settingFeatures)
+    if (!supported.includes(key)) view[key] = false;
+  return view;
+}
 export async function readSettings({ tx, ownerId }: Scope): Promise<Settings> {
   const row = await tx.settings.findUnique({
     where: { ownerId },
@@ -58,7 +74,16 @@ export async function saveSettings(
   scope: Scope,
   input: z.infer<typeof settingsInput>,
   now: Date,
+  supported: readonly SettingFeature[] = [],
 ) {
+  for (const key of settingFeatures)
+    if (input[key] && !supported.includes(key)) {
+      throw new Failure(
+        400,
+        "UNSUPPORTED_FEATURE",
+        "Bu özelliği açmak için ilgili hizmet etkin olmalı.",
+      );
+    }
   const { tx, ownerId } = scope;
   const {
     timeZone,

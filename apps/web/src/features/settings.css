@@ -42,6 +42,16 @@
   width: 100%;
   height: 48px;
 }
+.preferences .setting-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.preferences .setting-switch input {
+  width: 20px;
+  height: 20px;
+  accent-color: #21553f;
+}
 .preferences button {
   width: auto;
   white-space: normal;

@@ -30,13 +30,14 @@ test(
     const origin = "http://localhost:5173";
     let now = Date.parse("2026-12-21T13:00:00Z");
     const cipher = new FieldCipher("cd".repeat(32));
+    const secret = randomUUID();
     const revoked: string[] = [];
     const updates: string[] = [];
     const api = request(
       createApp(db, {
         origin,
         timeZone: "Europe/Istanbul",
-        secret: randomUUID(),
+        secret,
         cipher,
         reschedule: async (scope, settings) => {
           assert.equal(
@@ -88,6 +89,19 @@ test(
       const put = (data: object) =>
         api.put("/api/settings").set("Authorization", bearer).send(data);
       await put({ ...settings, ownerId: randomUUID() }).expect(400);
+      for (const flag of [
+        "habitReminders",
+        "weeklySuggestions",
+        "prioritySuggestions",
+      ]) {
+        assert.equal(settings[flag], false);
+        await put({ ...settings, [flag]: true }).expect(400);
+      }
+      await put({
+        ...settings,
+        supportedFeatures: ["habitReminders"],
+        habitReminders: true,
+      }).expect(400);
       const changed = {
         ...settings,
         timeZone: "Europe/Berlin",
@@ -124,6 +138,44 @@ test(
       assert.equal(refreshed.body.weeklyReviewDay, 3);
       assert.equal(refreshed.body.appointmentLeadMinutes, 45);
       assert.equal(updates.length, 2);
+      // Simulate a newly registered module using the same authenticated owner and database.
+      let rejectUpdate = true;
+      const scoped = request(
+        createApp(db, {
+          origin,
+          secret,
+          clock: { now: () => new Date(now) },
+          timeZone: "UTC",
+          cipher,
+          verify: async () => {
+            throw Error("unexpected login");
+          },
+          supportedFeatures: ["habitReminders"],
+          reschedule: async () => {
+            if (rejectUpdate) throw Error("test callback failure");
+          },
+        }),
+      );
+      const writeFeature = () =>
+        scoped
+          .put("/api/settings")
+          .set("Authorization", bearer)
+          .send({ ...refreshed.body, habitReminders: true });
+      await writeFeature().expect(500);
+      assert.deepEqual((await read()).body, refreshed.body);
+      const caps = await scoped
+        .get("/api/settings")
+        .set("Authorization", bearer)
+        .expect(200);
+      assert.deepEqual(caps.body.supportedFeatures, ["habitReminders"]);
+      rejectUpdate = false;
+      await writeFeature().expect(200);
+      const persisted = await scoped
+        .get("/api/settings")
+        .set("Cookie", cookieValue)
+        .expect(200);
+      assert.equal(persisted.body.habitReminders, true);
+      assert.equal((await read()).body.habitReminders, false);
       await assert.rejects(
         transaction(db, id, async ({ tx, ownerId }) => {
           await tx.context.create({ data: { ownerId, name: "deneme" } });

@@ -5,6 +5,15 @@ export type Session = {
   expiresAt: string;
 };
 export type LoginResponse = { session: Session; token?: string };
+export const settingFeatures = [
+  "prioritySuggestions",
+  "weeklySuggestions",
+  "habitReminders",
+] as const;
+export type SettingFeature = (typeof settingFeatures)[number];
+export type SettingsView = Settings & {
+  supportedFeatures?: readonly SettingFeature[];
+};
 export type Settings = {
   updatedAt: string;
   timeZone: string;
