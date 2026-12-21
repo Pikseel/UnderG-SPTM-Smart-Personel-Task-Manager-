@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "SPTM",
+    "slug": "sptm",
+    "version": "0.1.0",
+    "android": {
+      "package": "com.underg.sptm"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "@react-native-google-signin/google-signin"
+    ]
+  }
+}

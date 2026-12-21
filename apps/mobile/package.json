@@ -1,0 +1,22 @@
+{
+  "name": "@sptm/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "bundle": "expo export --platform android"
+  },
+  "dependencies": {
+    "expo": "~54.0.31",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "expo-secure-store": "~15.0.8",
+    "@react-native-google-signin/google-signin": "^16.0.0",
+    "react-native-safe-area-context": "~5.6.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.10"
+  },
+  "main": "index.ts"
+}

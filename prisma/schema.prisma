@@ -1,0 +1,542 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum TaskStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  DEFERRED
+}
+
+enum PriorityClass {
+  A
+  B
+  C
+}
+
+enum HabitType {
+  BUILD
+  QUIT
+}
+
+enum Frequency {
+  DAILY
+  WEEKLY
+}
+
+enum CalendarProvider {
+  GOOGLE
+  OUTLOOK
+  LOCAL_DEVICE
+}
+
+enum SyncOperation {
+  NONE
+  PUSH
+  DELETE
+}
+
+enum SyncStatus {
+  SYNCED
+  FAILED
+}
+
+enum ReminderPurpose {
+  TASK
+  APPOINTMENT
+  HABIT
+  MORNING_PLAN
+  WEEKLY_REVIEW
+}
+
+enum ChannelType {
+  FCM
+  WEB_PUSH
+}
+
+model User {
+  id                     String               @id @default(uuid()) @db.Uuid
+  googleSubject          String               @unique
+  name                   String
+  email                  String
+  timeZone               String
+  createdAt              DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime             @updatedAt @db.Timestamptz(3)
+  singleton              Boolean              @unique @default(true)
+  settings               Settings?
+  vision                 Vision?
+  valueRows              Value[]
+  missionRows            Mission[]
+  missionVersionRows     MissionVersion[]
+  roleRows               Role[]
+  goalRows               Goal[]
+  inboxItemRows          InboxItem[]
+  taskRows               Task[]
+  contextRows            Context[]
+  taskContextRows        TaskContext[]
+  checklistItemRows      ChecklistItem[]
+  timeEntryRows          TimeEntry[]
+  taskNoteRows           TaskNote[]
+  dailyPlanRows          DailyPlan[]
+  dailyTaskEntryRows     DailyTaskEntry[]
+  dailyNoteRows          DailyNote[]
+  appointmentRows        Appointment[]
+  recurrenceRuleRows     RecurrenceRule[]
+  appointmentNoteRows    AppointmentNote[]
+  calendarAccountRows    CalendarAccount[]
+  syncRecordRows         SyncRecord[]
+  habitRows              Habit[]
+  habitCheckRows         HabitCheck[]
+  weeklyPlanRows         WeeklyPlan[]
+  keyTaskRows            KeyTask[]
+  weeklyReviewRows       WeeklyReview[]
+  reminderRows           Reminder[]
+  deviceRegistrationRows DeviceRegistration[]
+}
+
+model Settings {
+  ownerId                String   @id @db.Uuid
+  morningPlanningTime    DateTime @default(dbgenerated("'08:00:00'::time")) @db.Time(0)
+  weeklyReviewDay        Int      @default(7) @db.SmallInt
+  weeklyReviewTime       DateTime @default(dbgenerated("'18:00:00'::time")) @db.Time(0)
+  taskLeadMinutes        Int      @default(15)
+  appointmentLeadMinutes Int      @default(15)
+  prioritySuggestions    Boolean  @default(false)
+  weeklySuggestions      Boolean  @default(false)
+  habitReminders         Boolean  @default(false)
+  createdAt              DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime @updatedAt @db.Timestamptz(3)
+  owner                  User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model Vision {
+  id           String   @id @default(uuid()) @db.Uuid
+  ownerId      String   @unique @db.Uuid
+  statementEnc Bytes
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+  owner        User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  valueRows    Value[]
+}
+
+model Value {
+  id          String   @id @default(uuid()) @db.Uuid
+  ownerId     String   @db.Uuid
+  visionId    String   @db.Uuid
+  name        String
+  description String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  vision      Vision   @relation(fields: [visionId], references: [id], onDelete: Cascade)
+}
+
+model Mission {
+  id                 String           @id @default(uuid()) @db.Uuid
+  ownerId            String           @db.Uuid
+  parentMissionId    String?          @db.Uuid
+  isMain             Boolean          @default(false)
+  statementEnc       Bytes
+  status             String
+  lastUpdated        DateTime         @db.Timestamptz(3)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
+  owner              User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parentMission      Mission?         @relation("MissionTree", fields: [parentMissionId], references: [id], onDelete: SetNull)
+  children           Mission[]        @relation("MissionTree")
+  missionVersionRows MissionVersion[]
+  goalRows           Goal[]
+  taskRows           Task[]
+  appointmentRows    Appointment[]
+}
+
+model MissionVersion {
+  id           String   @id @default(uuid()) @db.Uuid
+  ownerId      String   @db.Uuid
+  missionId    String   @db.Uuid
+  statementEnc Bytes
+  savedOn      DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+  owner        User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  mission      Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
+}
+
+model Role {
+  id          String    @id @default(uuid()) @db.Uuid
+  ownerId     String    @db.Uuid
+  name        String
+  description String
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  goalRows    Goal[]
+  keyTaskRows KeyTask[]
+}
+
+model Goal {
+  id           String    @id @default(uuid()) @db.Uuid
+  ownerId      String    @db.Uuid
+  missionId    String    @db.Uuid
+  parentGoalId String?   @db.Uuid
+  roleId       String?   @db.Uuid
+  title        String
+  description  String
+  targetDate   DateTime  @db.Date
+  status       String
+  completedOn  DateTime? @db.Date
+  archivedOn   DateTime? @db.Date
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  owner        User      @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+  mission      Mission   @relation(fields: [missionId], references: [id], onDelete: NoAction)
+  parentGoal   Goal?     @relation("GoalTree", fields: [parentGoalId], references: [id], onDelete: SetNull)
+  children     Goal[]    @relation("GoalTree")
+  role         Role?     @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  taskRows     Task[]
+}
+
+model InboxItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  ownerId    String   @db.Uuid
+  text       String
+  capturedAt DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, capturedAt])
+}
+
+model Task {
+  id                 String           @id @default(uuid()) @db.Uuid
+  ownerId            String           @db.Uuid
+  missionId          String           @db.Uuid
+  goalId             String?          @db.Uuid
+  parentTaskId       String?          @db.Uuid
+  appointmentId      String?          @db.Uuid
+  title              String
+  description        String
+  dueDateTime        DateTime?        @db.Timestamptz(3)
+  location           String
+  importance         Boolean          @default(false)
+  urgency            Boolean          @default(false)
+  estimatedEffortMin Int
+  status             TaskStatus
+  isNextAction       Boolean          @default(false)
+  deferredUntil      DateTime?        @db.Date
+  archived           Boolean          @default(false)
+  completedOn        DateTime?        @db.Date
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
+  owner              User             @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+  mission            Mission          @relation(fields: [missionId], references: [id], onDelete: NoAction)
+  goal               Goal?            @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  parentTask         Task?            @relation("TaskTree", fields: [parentTaskId], references: [id], onDelete: SetNull)
+  children           Task[]           @relation("TaskTree")
+  appointment        Appointment?     @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  taskContextRows    TaskContext[]
+  checklistItemRows  ChecklistItem[]
+  timeEntryRows      TimeEntry[]
+  taskNoteRows       TaskNote[]
+  dailyTaskEntryRows DailyTaskEntry[]
+  keyTaskRows        KeyTask[]
+  reminderRows       Reminder[]
+
+  @@index([ownerId, status, dueDateTime])
+  @@index([ownerId, deferredUntil])
+}
+
+model Context {
+  id              String        @id @default(uuid()) @db.Uuid
+  ownerId         String        @db.Uuid
+  name            String
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
+  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  taskContextRows TaskContext[]
+}
+
+model TaskContext {
+  taskId    String   @db.Uuid
+  contextId String   @db.Uuid
+  ownerId   String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  context   Context  @relation(fields: [contextId], references: [id], onDelete: Cascade)
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, contextId])
+}
+
+model ChecklistItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @db.Uuid
+  taskId    String   @db.Uuid
+  text      String
+  done      Boolean  @default(false)
+  position  Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model TimeEntry {
+  id          String   @id @default(uuid()) @db.Uuid
+  ownerId     String   @db.Uuid
+  taskId      String   @db.Uuid
+  date        DateTime @db.Date
+  durationMin Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model TaskNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @db.Uuid
+  taskId    String   @db.Uuid
+  textEnc   Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model DailyPlan {
+  id                 String           @id @default(uuid()) @db.Uuid
+  ownerId            String           @db.Uuid
+  date               DateTime         @db.Date
+  rolledOver         Boolean          @default(false)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
+  owner              User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  dailyTaskEntryRows DailyTaskEntry[]
+  dailyNote          DailyNote?
+
+  @@unique([ownerId, date])
+}
+
+model DailyTaskEntry {
+  id            String         @id @default(uuid()) @db.Uuid
+  ownerId       String         @db.Uuid
+  dailyPlanId   String         @db.Uuid
+  taskId        String         @db.Uuid
+  priorityClass PriorityClass?
+  rank          Int?
+  carriedOver   Boolean        @default(false)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  dailyPlan     DailyPlan      @relation(fields: [dailyPlanId], references: [id], onDelete: Cascade)
+  task          Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([dailyPlanId, taskId])
+  @@index([dailyPlanId, priorityClass, rank])
+}
+
+model DailyNote {
+  id          String    @id @default(uuid()) @db.Uuid
+  ownerId     String    @db.Uuid
+  dailyPlanId String    @unique @db.Uuid
+  textEnc     Bytes
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  dailyPlan   DailyPlan @relation(fields: [dailyPlanId], references: [id], onDelete: Cascade)
+}
+
+model Appointment {
+  id                  String            @id @default(uuid()) @db.Uuid
+  ownerId             String            @db.Uuid
+  missionId           String?           @db.Uuid
+  calendarAccountId   String?           @db.Uuid
+  title               String
+  start               DateTime          @db.Timestamptz(3)
+  end                 DateTime          @db.Timestamptz(3)
+  location            String
+  createdAt           DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @db.Timestamptz(3)
+  taskRows            Task[]
+  owner               User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  mission             Mission?          @relation(fields: [missionId], references: [id], onDelete: SetNull)
+  calendarAccount     CalendarAccount?  @relation(fields: [calendarAccountId], references: [id], onDelete: SetNull)
+  recurrenceRule      RecurrenceRule?
+  appointmentNoteRows AppointmentNote[]
+  syncRecord          SyncRecord?
+  reminderRows        Reminder[]
+
+  @@index([ownerId, start])
+}
+
+model RecurrenceRule {
+  appointmentId String      @id @db.Uuid
+  ownerId       String      @db.Uuid
+  frequency     Frequency
+  daysOfWeek    Int[]       @db.SmallInt
+  endDate       DateTime?   @db.Date
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  owner         User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model AppointmentNote {
+  id            String      @id @default(uuid()) @db.Uuid
+  ownerId       String      @db.Uuid
+  appointmentId String      @db.Uuid
+  textEnc       Bytes
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @db.Timestamptz(3)
+  owner         User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+}
+
+model CalendarAccount {
+  id              String           @id @default(uuid()) @db.Uuid
+  ownerId         String           @db.Uuid
+  provider        CalendarProvider
+  accountName     String
+  refreshTokenEnc Bytes
+  syncToken       String?
+  lastSyncedAt    DateTime?        @db.Timestamptz(3)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  appointmentRows Appointment[]
+  owner           User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  syncRecordRows  SyncRecord[]
+}
+
+model SyncRecord {
+  id                String          @id @default(uuid()) @db.Uuid
+  ownerId           String          @db.Uuid
+  calendarAccountId String          @db.Uuid
+  appointmentId     String?         @unique @db.Uuid
+  externalEventId   String
+  lastSyncedAt      DateTime?       @db.Timestamptz(3)
+  status            SyncStatus
+  pendingOperation  SyncOperation
+  retryCount        Int             @default(0)
+  pendingModifiedAt DateTime?       @db.Timestamptz(3)
+  externalRevision  String?
+  createAttempted   Boolean         @default(false)
+  createPayloadEnc  Bytes?
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(3)
+  owner             User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  calendarAccount   CalendarAccount @relation(fields: [calendarAccountId], references: [id], onDelete: Cascade)
+  appointment       Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+
+  @@unique([calendarAccountId, externalEventId])
+  @@index([ownerId, pendingOperation])
+}
+
+model Habit {
+  id                String       @id @default(uuid()) @db.Uuid
+  ownerId           String       @db.Uuid
+  name              String
+  type              HabitType
+  targetDaysPerWeek Int          @db.SmallInt
+  startDate         DateTime     @db.Date
+  reminderTime      DateTime?    @db.Time(0)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime     @updatedAt @db.Timestamptz(3)
+  owner             User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  habitCheckRows    HabitCheck[]
+  reminderRows      Reminder[]
+}
+
+model HabitCheck {
+  habitId   String   @db.Uuid
+  date      DateTime @db.Date
+  ownerId   String   @db.Uuid
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@id([habitId, date])
+  @@index([ownerId, date])
+}
+
+model WeeklyPlan {
+  id           String        @id @default(uuid()) @db.Uuid
+  ownerId      String        @db.Uuid
+  weekStart    DateTime      @db.Date
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  keyTaskRows  KeyTask[]
+  weeklyReview WeeklyReview?
+
+  @@unique([ownerId, weekStart])
+}
+
+model KeyTask {
+  weeklyPlanId String     @db.Uuid
+  taskId       String     @db.Uuid
+  roleId       String     @db.Uuid
+  ownerId      String     @db.Uuid
+  plannedDate  DateTime?  @db.Date
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+  weeklyPlan   WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  task         Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: NoAction)
+  owner        User       @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+
+  @@id([weeklyPlanId, taskId])
+}
+
+model WeeklyReview {
+  weeklyPlanId String     @id @db.Uuid
+  ownerId      String     @db.Uuid
+  wentWellEnc  Bytes
+  wentBadlyEnc Bytes
+  proudOfEnc   Bytes
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+  weeklyPlan   WeeklyPlan @relation(fields: [weeklyPlanId], references: [id], onDelete: Cascade)
+  owner        User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model Reminder {
+  id            String          @id @default(uuid()) @db.Uuid
+  ownerId       String          @db.Uuid
+  purpose       ReminderPurpose
+  taskId        String?         @db.Uuid
+  appointmentId String?         @db.Uuid
+  habitId       String?         @db.Uuid
+  remindAt      DateTime        @db.Timestamptz(3)
+  sentAt        DateTime?       @db.Timestamptz(3)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+  owner         User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  task          Task?           @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  appointment   Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  habit         Habit?          @relation(fields: [habitId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, sentAt, remindAt])
+}
+
+model DeviceRegistration {
+  id         String      @id @default(uuid()) @db.Uuid
+  ownerId    String      @db.Uuid
+  channel    ChannelType
+  token      String      @unique
+  lastSeenAt DateTime    @db.Timestamptz(3)
+  createdAt  DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime    @updatedAt @db.Timestamptz(3)
+  owner      User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}

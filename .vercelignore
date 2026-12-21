@@ -1,0 +1,13 @@
+.env*
+**/.env*
+.publish-checkout/
+Deliverable1_RAD/
+Deliverable2_SDD/
+**/node_modules/
+**/dist/
+**/.expo/
+**/android/
+**/ios/
+*.log
+*.keystore
+*.jks

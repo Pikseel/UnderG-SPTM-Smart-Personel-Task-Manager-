@@ -1,0 +1,32 @@
+{
+  "name": "sptm",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "dev:api": "tsx watch apps/api/src/server.ts",
+    "dev:web": "npm run dev -w @sptm/web",
+    "dev:mobile": "npm start -w @sptm/mobile",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p apps/api/tsconfig.json && npm run build -w @sptm/web",
+    "start": "node dist/apps/api/src/server.js",
+    "test": "tsx --test apps/api/test/*.test.ts",
+    "bundle:android": "npm run bundle -w @sptm/mobile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "prisma": "6.19.2",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.2",
+    "prettier": "^3.6.2"
+  }
+}

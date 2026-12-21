@@ -1,0 +1,81 @@
+# SPTM HTTP sözleşmesi
+
+Tüm yolların önüne `/api` eklenir. A0'da yalnızca oturum ve ayarlar çalışır. Kalan işlemler geçerli bir oturumla 501 döner. Zamanlayıcı ve sağlayıcı işlemleri HTTP'ye açılmaz.
+
+- İstek ve yanıt türlerinin alanları [services.ts](../packages/contracts/services.ts) ve [index.ts](../packages/contracts/index.ts) içinde tanımlıdır. GET girdisi sorgu parametresi, diğer girdiler JSON gövdesidir. `void` için 204, diğer başarılı yanıtlar için 200 ve doğrudan JSON kullanılır.
+- `id` ve `itemId` UUID, `date` ve `week` (haftanın ilk günü) YYYY-MM-DD, `month` YYYY-MM biçimindedir. Anlar UTC ISO 8601 ve milisaniye hassasiyetindedir. Gün ve saatler Owner saat dilimindedir.
+- `POST /auth/google` gövdesi `{"client":"web","googleIdToken":"…"}`. Web aynı origin üzerinden HttpOnly çerez alır. Android `client` alanında `android` gönderir ve yanıttaki tokenı Bearer olarak kullanır. Owner kimliği yalnızca oturumdan gelir.
+- Güncelleme ve silme için son okunan `updatedAt` gönderilir. Oluşturma da yapabilen PUT için ilk sürüm null olur. Yeni nesnelerde istemci aynı UUID'yi tekrar kullanır. Çift oluşturma ve eski sürüm 409 döner. Aynı alışkanlık kontrolünün tekrarı tersine çevrilmez, hedef `done` gönderilir.
+- Yazma işlemleri aynı transaction içinde yapılır. Modüller `await res.locals.run(scope => ...)` ile commit sonrasında yanıt verir. Sağlayıcı çağrıları transaction dışındadır. Alan doğrulaması 400, oturum 401, yetki 403, bulunamayan veya başka hesaba ait kayıt 404 döner. Hata biçimi `{"error":{"code":"CONFLICT","message":"…"}}`.
+- Takvim için manuel yenileme ve periyodik poll aynı SchedulerService.poll çağrısını paylaşır. Rollover, dispatchDue, applyExternalChange, scheduleReminder, listener ve provider arayüzleri yalnızca sunucudadır.
+
+| İşlem | Yöntem ve yol | Girdi | Yanıt | A0 |
+|---|---|---|---|---|
+| getVision | `GET /vision` | - | Vision | 501 |
+| saveVision | `PUT /vision` | TextEdit | Vision | 501 |
+| saveValue | `PUT /values/:id` | ValueData | Value | 501 |
+| deleteValue | `DELETE /values/:id` | Version | void | 501 |
+| draftMission | `POST /missions/draft` | MissionAnswers | string | 501 |
+| saveMission | `PUT /missions/main` | TextEdit | Mission | 501 |
+| getMissionTree | `GET /missions` | - | Mission[] | 501 |
+| getRoles | `GET /roles` | - | Role[] | 501 |
+| getGoals | `GET /missions/:id/goals` | - | Goal[] | 501 |
+| getMissionHistory | `GET /missions/:id/history` | - | MissionVersion[] | 501 |
+| saveSubMission | `PUT /missions/:id` | MissionData | Mission | 501 |
+| deleteSubMission | `DELETE /missions/:id` | Version | void | 501 |
+| saveRole | `PUT /roles/:id` | RoleData | Role | 501 |
+| deleteRole | `DELETE /roles/:id` | Version | void | 501 |
+| createGoal | `POST /goals` | GoalData | Goal | 501 |
+| getGoalProgress | `GET /goals/:id/progress` | - | number | 501 |
+| getMissionProgress | `GET /missions/:id/progress` | - | number | 501 |
+| completeGoal | `POST /goals/:id/complete` | Completion | Goal | 501 |
+| reopenGoal | `POST /goals/:id/reopen` | Version | Goal | 501 |
+| archiveGoal | `POST /goals/:id/archive` | Confirm | Goal | 501 |
+| getAchievements | `GET /achievements` | - | Goal[] | 501 |
+| capture | `POST /inbox` | NewText | InboxItem | 501 |
+| getInbox | `GET /inbox` | - | InboxItem[] | 501 |
+| processItem | `POST /inbox/:id/process` | ProcessItem | Task | 501 |
+| discardInboxItem | `DELETE /inbox/:id` | Confirm | void | 501 |
+| createTask | `POST /tasks` | TaskData | Task | 501 |
+| updateTask | `PUT /tasks/:id` | TaskEdit | Task | 501 |
+| completeTask | `POST /tasks/:id/complete` | Completion | Task | 501 |
+| findTasks | `GET /tasks` | TaskFilter | Task[] | 501 |
+| saveChecklistItem | `PUT /tasks/:id/checklist/:itemId` | ChecklistData | ChecklistItem | 501 |
+| addTaskNote | `POST /tasks/:id/notes` | NewText | Note | 501 |
+| getTaskNotes | `GET /tasks/:id/notes` | - | Note[] | 501 |
+| recordTime | `POST /tasks/:id/time` | TimeData | TimeEntry | 501 |
+| archiveTask | `POST /tasks/:id/archive` | Confirm | Task | 501 |
+| deleteTask | `DELETE /tasks/:id` | Confirm | void | 501 |
+| getDailyPlan | `GET /days/:date` | - | DailyPlan | 501 |
+| addTask | `POST /days/:date/tasks` | TaskRef | DailyEntry | 501 |
+| prioritize | `PUT /entries/:id/priority` | Priority | DailyEntry | 501 |
+| saveDailyNote | `PUT /days/:date/note` | TextEdit | Note | 501 |
+| hasUnfinishedA | `GET /days/:date/unfinished-a` | - | boolean | 501 |
+| createAppointment | `POST /appointments` | AppointmentData | Appointment | 501 |
+| updateAppointment | `PUT /appointments/:id` | AppointmentEdit | Appointment | 501 |
+| deleteAppointment | `DELETE /appointments/:id` | Version | void | 501 |
+| getAppointments | `GET /appointments` | Range | Appointment[] | 501 |
+| addAppointmentNote | `POST /appointments/:id/notes` | NewText | Note | 501 |
+| connectAccount | `POST /calendars` | Connect | CalendarAccount | 501 |
+| disconnectAccount | `DELETE /calendars/:id` | Version | void | 501 |
+| pollChanges | `POST /calendars/refresh` | - | void | 501 |
+| getAccounts | `GET /calendars` | - | CalendarAccount[] | 501 |
+| saveHabit | `PUT /habits/:id` | HabitData | Habit | 501 |
+| toggleCheck | `PUT /habits/:id/checks/:date` | HabitCheck | HabitCheck | 501 |
+| getMonth | `GET /habits/month/:month` | - | HabitGrid | 501 |
+| getWeekSummary | `GET /weeks/:week/summary` | - | WeekSummary | 501 |
+| saveRetrospective | `PUT /weeks/:week/review` | RetroData | WeeklyReview | 501 |
+| saveWeeklyPlan | `PUT /weeks/:week` | PlanData | WeeklyPlan | 501 |
+| getWeeklyPlan | `GET /weeks/:week` | - | WeeklyPlan | 501 |
+| getRetrospective | `GET /weeks/:week/review` | - | WeeklyReview | 501 |
+| registerDevice | `POST /devices` | DeviceData | void | 501 |
+| getReport | `GET /reports` | Range | Report | 501 |
+| suggestPriorities | `GET /days/:date/suggestions` | - | Suggestion[] | 501 |
+| suggestNextWeek | `GET /weeks/:week/suggestions` | - | Suggestion[] | 501 |
+| signIn | `POST /auth/google` | Login | LoginResponse | Etkin |
+| session | `GET /session` | - | Session | Etkin |
+| signOut | `POST /auth/logout` | - | void | Etkin |
+| getSettings | `GET /settings` | - | Settings | Etkin |
+| saveSettings | `PUT /settings` | Settings | Settings | Etkin |
+| exportData | `GET /account/export` | - | ExportFile | 501 |
+| deleteAllData | `DELETE /account` | Confirm | void | 501 |

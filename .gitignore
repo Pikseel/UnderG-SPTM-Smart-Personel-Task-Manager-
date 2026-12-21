@@ -1,2 +1,16 @@
 .DS_Store
 ~$*
+.vercel/
+node_modules/
+dist/
+.expo/
+apps/mobile/android/
+apps/mobile/ios/
+.env
+.env.*
+!.env.example
+*.log
+*.jks
+*.keystore
+google-services.json
+.publish-checkout/

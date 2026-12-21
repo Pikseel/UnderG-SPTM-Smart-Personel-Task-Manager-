@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import request from "supertest";
+import { PrismaClient } from "@prisma/client";
+import { createApp } from "../src/app";
+import { checkWrite, nextVersion } from "../src/core/storage";
+import { SchedulerService } from "../src/modules/scheduler";
+import { localDate, clock } from "../../../packages/contracts";
+
+test("UTC gününden farklı Owner günü ve sürüm artışı", () => {
+  const now = new Date("2026-12-20T22:00:00Z");
+  assert.equal(localDate(now, "Europe/Istanbul"), "2026-12-21");
+  assert.equal(localDate(now, "America/New_York"), "2026-12-20");
+  assert.equal(nextVersion(now, now).getTime(), now.getTime() + 1);
+});
+test("kayıt yok ve sürüm çakışması farklı hatalardır", async () => {
+  await assert.rejects(
+    checkWrite({ count: 0 }, async () => null),
+    { status: 404 },
+  );
+  await assert.rejects(
+    checkWrite({ count: 0 }, async () => true),
+    { status: 409 },
+  );
+});
+test("geçersiz istekler veritabanına ulaşmaz", async () => {
+  const db = new PrismaClient();
+  const app = createApp(db, {
+    secret: "a".repeat(48),
+    clock,
+    timeZone: "UTC",
+    origin: "https://localhost",
+    verify: async () => {
+      throw Error();
+    },
+  });
+  await request(app).get("/api/session").expect(401);
+  await request(app)
+    .get("/api/settings")
+    .set("Authorization", "Bearer invalid")
+    .expect(401);
+  await request(app)
+    .post("/api/auth/google")
+    .send({ client: "android", googleIdToken: "bad" })
+    .expect(401);
+  await request(app)
+    .post("/api/auth/google")
+    .send({ client: "web", googleIdToken: "bad", ownerId: "fake" })
+    .expect(400);
+  await request(app)
+    .post("/api/auth/google")
+    .set("Origin", "https://wrong.example")
+    .send({ client: "web", googleIdToken: "bad" })
+    .expect(403);
+  await db.$disconnect();
+});
+test("başlangıç telafisi, tek tick, eşzamanlı manuel poll ve bağımsız bildirim", async () => {
+  const owner = { id: "1", timeZone: "UTC" };
+  const calls: string[] = [];
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const scheduler = new SchedulerService(clock, async () => owner, {
+    rollover: async () => {
+      calls.push("day");
+    },
+    pollChanges: async () => {
+      calls.push("poll");
+      await pending;
+    },
+    dispatchDue: async () => {
+      calls.push("dispatch");
+    },
+  });
+  try {
+    const first = scheduler.start();
+    assert.equal(first, scheduler.tick());
+    await first;
+    const manual = scheduler.poll(owner);
+    assert.equal(manual, scheduler.poll(owner));
+    await scheduler.tick();
+    assert.equal(calls.filter((c) => c === "day").length, 2);
+    assert.equal(calls.filter((c) => c === "dispatch").length, 2);
+    assert.equal(calls.filter((c) => c === "poll").length, 1);
+  } finally {
+    finish();
+    await scheduler.stop();
+  }
+});

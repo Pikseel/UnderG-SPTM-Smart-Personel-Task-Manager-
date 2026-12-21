@@ -7,6 +7,8 @@ CSE443 Object Oriented Analysis and Design term project, Gebze Technical Univers
 
 ## Application development
 
+[Setup and deployment](docs/SETUP.md) ? [HTTP API](docs/API.md)
+
 The four-person implementation plan, starting with Abdullah's shared foundation, is in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md). It assigns module ownership, dependencies and acceptance criteria from the RAD/SDD; application development has not yet been completed.
 
 ## Deliverable 1 – Requirements Analysis Document (RAD)
