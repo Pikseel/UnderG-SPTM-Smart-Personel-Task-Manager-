@@ -90,3 +90,32 @@ test("başlangıç telafisi, tek tick, eşzamanlı manuel poll ve bağımsız bi
     await scheduler.stop();
   }
 });
+test("kapanış, mevcut tick içinde sonradan başlayan takvim sorgusunu bekler", async () => {
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const events: string[] = [];
+  const scheduler = new SchedulerService(
+    clock,
+    async () => ({ id: "1", timeZone: "UTC" }),
+    {
+      pollChanges: async () => {
+        events.push("poll");
+        await pending;
+        events.push("done");
+      },
+    },
+  );
+  const started = scheduler.start();
+  const stopped = scheduler.stop().then(() => events.push("stop"));
+  try {
+    await started;
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.deepEqual(events, ["poll"]);
+  } finally {
+    finish();
+    await stopped;
+  }
+  assert.deepEqual(events, ["poll", "done", "stop"]);
+});

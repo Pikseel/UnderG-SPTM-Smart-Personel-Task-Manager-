@@ -28,7 +28,9 @@ export class SchedulerService {
   async stop() {
     clearInterval(this.timer);
     this.timer = undefined;
-    await Promise.allSettled([this.running, this.polling]);
+    // An in-flight tick may start polling after stop() is called.
+    await Promise.allSettled([this.running]);
+    await Promise.allSettled([this.polling]);
     this.lastPoll = undefined;
   }
   poll(owner: Owner) {
