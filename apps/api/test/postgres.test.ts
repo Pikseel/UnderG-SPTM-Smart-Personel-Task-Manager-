@@ -98,6 +98,32 @@ test(
       assert.deepEqual(updates, ["Europe/Berlin"]);
       assert.equal((await read()).body.timeZone, "Europe/Berlin");
       assert.equal((await read()).body.taskLeadMinutes, 25);
+      // A web edit must be visible to Android on refresh, and invalidate stale forms.
+      const webSettings = {
+        ...(await read()).body,
+        morningPlanningTime: "07:35",
+        weeklyReviewDay: 3,
+        appointmentLeadMinutes: 45,
+      };
+      const saveOnWeb = (originHeader: string) =>
+        api
+          .put("/api/settings")
+          .set("Origin", originHeader)
+          .set("Cookie", cookieValue)
+          .send(webSettings);
+      await saveOnWeb("https://other.example").expect(403);
+      const saved = await saveOnWeb(origin).expect(200);
+      assert.notEqual(saved.body.updatedAt, webSettings.updatedAt);
+      await put(webSettings).expect(409);
+      const refreshed = await api
+        .get("/api/settings")
+        .set("Authorization", bearer)
+        .expect(200);
+      assert.deepEqual(refreshed.body, saved.body);
+      assert.equal(refreshed.body.morningPlanningTime, "07:35");
+      assert.equal(refreshed.body.weeklyReviewDay, 3);
+      assert.equal(refreshed.body.appointmentLeadMinutes, 45);
+      assert.equal(updates.length, 2);
       await assert.rejects(
         transaction(db, id, async ({ tx, ownerId }) => {
           await tx.context.create({ data: { ownerId, name: "deneme" } });
@@ -165,6 +191,7 @@ test(
       assert.equal(await db.deviceRegistration.count(), 0);
       assert.equal(await db.vision.count(), 0);
       await api.get("/api/session").set("Cookie", cookieValue).expect(401);
+      await api.get("/api/settings").set("Authorization", bearer).expect(401);
       const newLogin = await login("owner").expect(200);
       now += 86400000;
       await api
