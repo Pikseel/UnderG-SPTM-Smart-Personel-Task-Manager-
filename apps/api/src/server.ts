@@ -19,6 +19,7 @@ import {
   calendarSync,
   googleCalendar,
 } from "./modules/calendar";
+import { insightRoutes } from "./modules/insight";
 import {
   loadChannels,
   notificationRoutes,
@@ -67,6 +68,7 @@ const modules: Register[] = [
   }),
   appointmentRoutes(appointments),
   notificationRoutes({ clock }),
+  insightRoutes({ clock, cipher }),
   calendarRoutes({
     db,
     cipher,
@@ -90,7 +92,11 @@ const app = createApp(
     clock,
     reschedule: reminders.reschedule,
     // Habit reminders need a delivery channel, so they are offered only with FCM.
-    supportedFeatures: env.FCM_SERVICE_ACCOUNT ? ["habitReminders"] : [],
+    supportedFeatures: [
+      "prioritySuggestions",
+      "weeklySuggestions",
+      ...(env.FCM_SERVICE_ACCOUNT ? (["habitReminders"] as const) : []),
+    ],
   },
   modules,
 );

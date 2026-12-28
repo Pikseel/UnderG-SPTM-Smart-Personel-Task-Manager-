@@ -207,7 +207,14 @@ export type KeyTaskView = KeyTask & {
 };
 export type WeeklyPlan = Row & { weekStart: Day; keyTasks: KeyTaskView[] };
 export type DeviceData = { token: string; channel: ChannelType };
-export type Report = Range & { metrics: Record<string, number> };
+// metrics: planned (tasks on the daily lists), completed, trackedMinutes.
+export type Report = Range & {
+  metrics: Record<string, number>;
+  completedByDay: { date: Day; count: number }[];
+  // Current share of completed tasks, 0 to 100.
+  goals: { goalId: Id; title: string; progress: number }[];
+  timeByMission: { missionId: Id; title: string; minutes: number }[];
+};
 export type Suggestion = { taskId: Id; reason: string };
 export type Login = { googleIdToken: string; client: "web" | "android" };
 export type ExportFile = {

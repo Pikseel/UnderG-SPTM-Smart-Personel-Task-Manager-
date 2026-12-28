@@ -10,6 +10,7 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 - Haftalar pazartesi başlar; başka gün 400 döner. `GET /days/:date` ve `GET /weeks/:week` kayıt yoksa boş planı oluşturup sürümüyle döner. Geçmiş günlere görev eklenemez ve öncelik değiştirilemez (400 `PAST_DAY`). Kayıtlı değerlendirme yoksa `GET /weeks/:week/review` 404 döner. Gün devri her kaçırılan gün için ayrı transaction ile tarih sırasında çalışır ve tekrarında etkisi yoktur.
 - `GET /appointments?from=…&to=…` iki gün dahil en fazla 370 günü okur ve tekrarları açar. `start`/`end` gösterilen tekrarın, `seriesStart`/`seriesEnd` kaydın saatleridir. Düzenlemede kaydın saatleri gönderilir ve değişiklik bütün seriye uygulanır. `recurrence` gönderilmezse kural korunur, null kuralı kaldırır. Haftalık kural başlangıç gününü içermelidir (günler 1 pazartesi – 7 pazar). Tekrarlar Owner saat dilimindeki yerel saati korur. Takvime bağlanmış randevunun `calendarAccountId` alanı değiştirilemez.
 - Google Calendar'ın birincil takvimi `calendar.events` izniyle bağlanır. İlk okuma 30 gün geriyi ve 365 gün ileriyi kapsar, sonraki okumalar yalnızca değişiklikleri alır. Google'daki tekrarlı etkinliklerin her günü ayrı randevu olur. SPTM'de oluşturulan serinin Google'da yalnızca bir günü değiştirilirse bu değişiklik SPTM'ye yansımaz. Yerel değişiklikler kuyruğa yazılır ve bir sonraki eşitlemede gönderilir. Çakışmada son değişiklik kalır, değiştirilen sürüm `SyncNotice` olarak bildirilir. `UNRESOLVED` bildirimi için `choice` gerekir. `GOOGLE_CLIENT_SECRET` yoksa `POST /calendars` 503 döner. Eşitleme hatası 502 döner, kuyruk korunur.
+- Öneriler yalnızca okunur ve ayarlardaki anahtar kapalıyken boş liste döner. En çok 5 öneri verilir, kayıt ancak kullanıcı kabul edince günlük ve haftalık plan uçlarıyla değişir. Rapor aralığı en fazla 370 gündür.
 - Hatırlatmalar kaynak kaydın değiştiği transaction içinde planlanır. SS-6, görev değişikliklerinde aynı `scope` ile `reminders.taskListener(scope).taskChanged(task)` çağırmalıdır. Gönderilemeyen hatırlatma 30 dakika boyunca yeniden denenir. `FCM_SERVICE_ACCOUNT` yoksa planlama sürer, gönderim yapılmaz ve `habitReminders` desteklenen özelliklerde görünmez.
 - Takvim için manuel yenileme ve periyodik poll aynı SchedulerService.poll çağrısını paylaşır. Rollover, dispatchDue, applyExternalChange, scheduleReminder, listener ve provider arayüzleri yalnızca sunucudadır.
 
@@ -17,7 +18,7 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 
 - `GET /account/export` tek bir JSON dosyası döner. `formatVersion` değeri 1, `exportedAt` UTC, `records` ise tablo adıyla erişilen 31 dizidir. Kişisel metinler açık biçimdedir. Kimlik doğrulama verileri, eşitleme tokenları ve cihaz tokenları dosyaya eklenmez.
 - `DELETE /account` gövdesi `{"confirmed":true,"updatedAt":"…"}` biçimindedir. Zaman damgası son `GET /settings` sonucundan alınır. Yanlış onay 400, eski sürüm 409 döner. Başarılı işlemden sonra cihaz kayıtları ve sahip verileri silinir, mevcut oturumlar kullanılamaz. Yerel işlem tamamlandıktan sonra kayıtlı Google takvim erişimleri iptal edilmeye çalışılır. Sağlayıcıya erişim hatası yerel silmeyi engellemez.
-- Ayarların GET ve PUT yanıtında isteğe bağlı `supportedFeatures` listesi, sunucunun etkinleştirdiği anahtarları bildirir. Web ve Android yalnızca bunları gösterir. Liste PUT gövdesine eklenmez. Bildirilmeyen bir özelliği açma isteği 400 döner. Servisler bağlanana kadar üç seçenek de kapalıdır. Saat dilimi, bildirim ön süreleri ve planlama saatleri kalıcıdır.
+- Ayarların GET ve PUT yanıtında isteğe bağlı `supportedFeatures` listesi, sunucunun etkinleştirdiği anahtarları bildirir. Web ve Android yalnızca bunları gösterir. Liste PUT gövdesine eklenmez. Bildirilmeyen bir özelliği açma isteği 400 döner. `habitReminders` yalnızca bildirim kanalı yapılandırılmışsa sunulur. Saat dilimi, bildirim ön süreleri ve planlama saatleri kalıcıdır.
 
 | İşlem | Yöntem ve yol | Girdi | Yanıt | Durum |
 |---|---|---|---|---|
@@ -85,9 +86,9 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 | getRetrospective | `GET /weeks/:week/review` | - | WeeklyReview | Etkin |
 | registerDevice | `POST /devices` | DeviceData | void | Etkin |
 | unregisterDevice | `DELETE /devices` | token | void | Etkin |
-| getReport | `GET /reports` | Range | Report | 501 |
-| suggestPriorities | `GET /days/:date/suggestions` | - | Suggestion[] | 501 |
-| suggestNextWeek | `GET /weeks/:week/suggestions` | - | Suggestion[] | 501 |
+| getReport | `GET /reports` | Range | Report | Etkin |
+| suggestPriorities | `GET /days/:date/suggestions` | - | Suggestion[] | Etkin |
+| suggestNextWeek | `GET /weeks/:week/suggestions` | - | Suggestion[] | Etkin |
 | signIn | `POST /auth/google` | Login | LoginResponse | Etkin |
 | session | `GET /session` | - | Session | Etkin |
 | signOut | `POST /auth/logout` | - | void | Etkin |
