@@ -29,6 +29,7 @@ services:
       DATA_KEY: ${DATA_KEY:-}
       DATA_KEY_FILE: /workspace/keys/data.key
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       OWNER_EMAIL: ${OWNER_EMAIL:-}
       OWNER_TIMEZONE: ${OWNER_TIMEZONE:-Europe/Istanbul}
       FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}

@@ -14,6 +14,12 @@ import {
   appointmentsOn,
 } from "./modules/appointment";
 import {
+  calendarListener,
+  calendarRoutes,
+  calendarSync,
+  googleCalendar,
+} from "./modules/calendar";
+import {
   loadChannels,
   notificationRoutes,
   notificationService,
@@ -29,11 +35,20 @@ const notifications = notificationService({ db, clock, reminders, channels });
 const appointments = appointmentService({
   clock,
   cipher,
-  listeners: [reminders.appointmentListener],
+  listeners: [reminders.appointmentListener, calendarListener(clock)],
 });
+const provider =
+  env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+    ? googleCalendar({
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+      })
+    : undefined;
+const sync = calendarSync({ db, clock, cipher, appointments, provider });
 const jobs: Jobs = {
   rollover: (owner, today) => rollover(db, owner, today),
   dispatchDue: notifications.dispatchDue,
+  pollChanges: sync.pollChanges,
 };
 const scheduler = new SchedulerService(
   clock,
@@ -52,6 +67,14 @@ const modules: Register[] = [
   }),
   appointmentRoutes(appointments),
   notificationRoutes({ clock }),
+  calendarRoutes({
+    db,
+    cipher,
+    sync,
+    provider,
+    poll: (owner) => scheduler.poll(owner),
+    notifications: !!env.FCM_SERVICE_ACCOUNT,
+  }),
   habitRoutes({ clock }),
   reviewRoutes({ clock, cipher }),
 ];

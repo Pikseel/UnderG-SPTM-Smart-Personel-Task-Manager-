@@ -200,9 +200,9 @@ export function appointmentService(deps: AppointmentDeps) {
           : {}),
       },
     });
-    const row = await load(scope, id);
-    await notify(scope, row, "CREATE", origin);
-    return row;
+    await notify(scope, await load(scope, id), "CREATE", origin);
+    // Listeners may have queued a calendar operation.
+    return load(scope, id);
   }
   // An absent `recurrence` keeps the stored rule; null removes it.
   async function replaceRule(
@@ -264,9 +264,8 @@ export function appointmentService(deps: AppointmentDeps) {
       });
       await checkWrite(result, async () => current);
       await replaceRule(scope, id, input.recurrence);
-      const row = await load(scope, id);
-      await notify(scope, row, "UPDATE", "LOCAL");
-      return row;
+      await notify(scope, await load(scope, id), "UPDATE", "LOCAL");
+      return load(scope, id);
     },
     // Listeners run before removal: they cancel reminders and queue the external DELETE.
     async remove(scope: Scope, id: string, updatedAt: string) {

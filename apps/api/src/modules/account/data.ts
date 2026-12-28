@@ -334,6 +334,7 @@ export async function exportData(
             id: true,
             provider: true,
             accountName: true,
+            needsReconnect: true,
             lastSyncedAt: true,
             createdAt: true,
             updatedAt: true,
@@ -353,6 +354,17 @@ export async function exportData(
             pendingModifiedAt: true,
             externalRevision: true,
             createAttempted: true,
+            createdAt: true,
+            updatedAt: true,
+          },
+        }),
+        SyncNotice: await tx.syncNotice.findMany({
+          where: { ownerId },
+          select: {
+            id: true,
+            title: true,
+            outcome: true,
+            replaced: true,
             createdAt: true,
             updatedAt: true,
           },
@@ -491,7 +503,7 @@ export const deleteConfirmation = z.strictObject({
   updatedAt: z.iso.datetime({ precision: 3 }),
 });
 export type Revoke = (provider: string, token: string) => Promise<void>;
-const revokeGoogle: Revoke = async (provider, token) => {
+export const revokeGoogle: Revoke = async (provider, token) => {
   if (provider !== "GOOGLE") return;
   const response = await fetch("https://oauth2.googleapis.com/revoke", {
     method: "POST",

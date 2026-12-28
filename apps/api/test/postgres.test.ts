@@ -222,7 +222,7 @@ test(
         .expect(200);
       assert.match(archive.headers["content-disposition"], /attachment/);
       assert.equal(archive.body.formatVersion, 1);
-      assert.equal(Object.keys(archive.body.records).length, 30);
+      assert.equal(Object.keys(archive.body.records).length, 31);
       assert.equal(archive.body.records.Vision[0].statement, note);
       assert.doesNotMatch(
         archive.text,

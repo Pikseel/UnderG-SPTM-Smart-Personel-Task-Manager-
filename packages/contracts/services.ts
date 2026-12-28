@@ -146,12 +146,31 @@ export type Appointment = Row &
   };
 // NONE: not linked to an external calendar. PENDING/FAILED: "will sync later" (FR-58).
 export type AppointmentSync = "NONE" | "SYNCED" | "PENDING" | "FAILED";
-export type Connect = { provider: ProviderType; authCode: string };
+export type Connect = {
+  provider: ProviderType;
+  authCode: string;
+  client: "web" | "android";
+};
 export type CalendarAccount = Row & {
   provider: ProviderType;
   accountName: string;
   lastSyncedAt: Instant | null;
+  // The owner revoked the permission; polling stops until the calendar is connected again.
+  needsReconnect: boolean;
 };
+// Tells the owner which version of a conflicting change was replaced (FR-57). UNRESOLVED
+// waits for a choice because the calendar gave no comparable deletion time.
+export type SyncOutcome = "LOCAL_KEPT" | "REMOTE_KEPT" | "UNRESOLVED";
+export type SyncNotice = Row & {
+  title: string;
+  outcome: SyncOutcome;
+  // Null when the replaced change was a deletion.
+  replaced: Pick<EventData, "title" | "start" | "end" | "location"> | null;
+  createdAt: Instant;
+};
+export type SyncChoice = { choice: "LOCAL" | "REMOTE" };
+// Optional external services that this installation has credentials for.
+export type Integrations = { calendar: boolean; notifications: boolean };
 export type HabitData = Edit & {
   name: string;
   type: HabitType;
@@ -247,6 +266,10 @@ export const routes = {
   disconnectAccount: { method: "DELETE", path: "/calendars/:id" },
   pollChanges: { method: "POST", path: "/calendars/refresh" },
   getAccounts: { method: "GET", path: "/calendars" },
+  getSyncNotices: { method: "GET", path: "/calendars/notices" },
+  resolveSyncNotice: { method: "POST", path: "/calendars/notices/:id" },
+  dismissSyncNotice: { method: "DELETE", path: "/calendars/notices/:id" },
+  getIntegrations: { method: "GET", path: "/integrations" },
   saveHabit: { method: "PUT", path: "/habits/:id" },
   deleteHabit: { method: "DELETE", path: "/habits/:id" },
   toggleCheck: { method: "PUT", path: "/habits/:id/checks/:date" },
@@ -359,6 +382,26 @@ export interface Operations {
     input: undefined;
     output: CalendarAccount[];
   };
+  getSyncNotices: {
+    params: undefined;
+    input: undefined;
+    output: SyncNotice[];
+  };
+  resolveSyncNotice: {
+    params: { id: string };
+    input: SyncChoice;
+    output: void;
+  };
+  dismissSyncNotice: {
+    params: { id: string };
+    input: undefined;
+    output: void;
+  };
+  getIntegrations: {
+    params: undefined;
+    input: undefined;
+    output: Integrations;
+  };
   saveHabit: { params: { id: string }; input: HabitData; output: Habit };
   deleteHabit: { params: { id: string }; input: Version; output: void };
   toggleCheck: {
@@ -424,12 +467,30 @@ export type Facade<K extends keyof Operations> = {
   ) => Promise<Operations[P]["output"]>;
 };
 export type ChangeKind = "CREATE" | "UPDATE" | "DELETE";
+// One remote state. DELETE is a deleted event; `absent` marks one the provider no longer
+// knows. `modifiedAt` is null when the provider gives no comparable time.
 export type ExternalChange = {
   eventId: string;
   revision: string;
-  kind: ChangeKind;
+  kind: "UPDATE" | "DELETE";
+  absent?: boolean;
+  // Set for one occurrence of a recurring event.
+  seriesId?: string;
   data?: EventData;
-  modifiedAt: Instant;
+  modifiedAt: Instant | null;
+};
+export type ExternalChanges = {
+  changes: ExternalChange[];
+  syncToken: string;
+  // Set for a complete read: known events in this window that are missing were deleted.
+  window?: { from: Instant; to: Instant };
+};
+// Server-only account with its decrypted credential; never sent to a client.
+export type ProviderAccount = {
+  id: Id;
+  refreshToken: string;
+  syncToken: string | null;
+  timeZone: string;
 };
 export type ReminderTarget = { purpose: ReminderPurpose; id?: Id };
 export interface TaskListener {
@@ -439,24 +500,27 @@ export interface AppointmentListener {
   appointmentChanged(a: Appointment, kind: ChangeKind): Promise<void>;
 }
 export interface CalendarProvider {
-  listChanges(
-    acc: CalendarAccount,
-    since: Instant | null,
-  ): Promise<ExternalChange[]>;
-  readEvent(acc: CalendarAccount, eventId: string): Promise<ExternalChange>;
+  connect(
+    authCode: string,
+    client: Connect["client"],
+  ): Promise<{ refreshToken: string; accountName: string }>;
+  revoke(refreshToken: string): Promise<void>;
+  listChanges(acc: ProviderAccount, now: Instant): Promise<ExternalChanges>;
+  readEvent(acc: ProviderAccount, eventId: string): Promise<ExternalChange>;
+  // An existing ID returns the stored event instead of creating a duplicate.
   createEvent(
-    acc: CalendarAccount,
+    acc: ProviderAccount,
     eventId: string,
     data: EventData,
   ): Promise<ExternalChange>;
   updateEvent(
-    acc: CalendarAccount,
+    acc: ProviderAccount,
     eventId: string,
     data: EventData,
     revision: string,
   ): Promise<ExternalChange>;
   deleteEvent(
-    acc: CalendarAccount,
+    acc: ProviderAccount,
     eventId: string,
     revision: string,
   ): Promise<void>;

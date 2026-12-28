@@ -48,6 +48,12 @@ enum SyncStatus {
   FAILED
 }
 
+enum SyncOutcome {
+  LOCAL_KEPT
+  REMOTE_KEPT
+  UNRESOLVED
+}
+
 enum ReminderPurpose {
   TASK
   APPOINTMENT
@@ -92,6 +98,7 @@ model User {
   appointmentNoteRows    AppointmentNote[]
   calendarAccountRows    CalendarAccount[]
   syncRecordRows         SyncRecord[]
+  syncNoticeRows         SyncNotice[]
   habitRows              Habit[]
   habitCheckRows         HabitCheck[]
   weeklyPlanRows         WeeklyPlan[]
@@ -409,6 +416,7 @@ model CalendarAccount {
   accountName     String
   refreshTokenEnc Bytes
   syncToken       String?
+  needsReconnect  Boolean          @default(false)
   lastSyncedAt    DateTime?        @db.Timestamptz(3)
   createdAt       DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
@@ -437,8 +445,25 @@ model SyncRecord {
   calendarAccount   CalendarAccount @relation(fields: [calendarAccountId], references: [id], onDelete: Cascade)
   appointment       Appointment?    @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
 
+  syncNoticeRows    SyncNotice[]
+
   @@unique([calendarAccountId, externalEventId])
   @@index([ownerId, pendingOperation])
+}
+
+model SyncNotice {
+  id           String      @id @default(uuid()) @db.Uuid
+  ownerId      String      @db.Uuid
+  syncRecordId String?     @db.Uuid
+  title        String
+  outcome      SyncOutcome
+  replaced     Json?
+  createdAt    DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(3)
+  owner        User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  syncRecord   SyncRecord? @relation(fields: [syncRecordId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, createdAt])
 }
 
 model Habit {
