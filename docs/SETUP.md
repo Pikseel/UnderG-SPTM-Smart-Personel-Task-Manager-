@@ -25,11 +25,24 @@ Tüm portlar yalnızca bu bilgisayara açılır. Web, `/api` isteklerini Docker 
 Servisleri başlatmak için `.env` gerekmez. Gerçek giriş için ekipten Google **Web OAuth istemci kimliğini** alın. Bu kimlik tek başına Google hesabına erişim vermez. OAuth yapılandırmasında izin verilen JavaScript kaynağına `http://localhost:5173` eklenmelidir.
 
 1. Proje kökünde `.env` yoksa `.env.example` dosyasını `.env` adıyla kopyalayın. Mevcut dosyanızı koruyun.
-2. `GOOGLE_CLIENT_ID` alanına Web istemci kimliğini, `OWNER_EMAIL` alanına kendi Google e-posta adresinizi yazın. OAuth istemci sırrını kullanmayın.
+2. `GOOGLE_CLIENT_ID` alanına Web istemci kimliğini, `OWNER_EMAIL` alanına kendi Google e-posta adresinizi yazın. Oturum açma için OAuth istemci sırrı gerekmez.
 3. `docker compose up -d --wait` çalıştırıp sayfayı yenileyin. İlk yetkili Google hesabı yerel veritabanının sahibi olur. Sonradan `OWNER_EMAIL` alanını değiştirmek mevcut sahibin kimliğini değiştirmez.
 4. İsterseniz girişten sonra `docker compose exec api npm run db:seed` ile Ev ve Okul bağlamlarını oluşturabilirsiniz.
 
 Boş `SESSION_SECRET` için API konteyneri her başlangıçta rastgele bir anahtar üretir. Yeniden başlatmada oturumu korumak için `docker compose exec api openssl rand -hex 48` çıktısını yalnızca kendi `.env` dosyanızdaki `SESSION_SECRET` alanına yazın. Gerçek anahtarları ve `.env` dosyanızı paylaşmayın.
+
+## Takvim ve bildirim anahtarları (isteğe bağlı)
+
+Bu alanlar boşken uygulama normal çalışır. Takvim ekranı ilgili bölümün yapılandırılmadığını söyler. Değerleri yalnızca kendi `.env` dosyanıza yazın, sonra `docker compose up -d --wait` çalıştırın.
+
+| Alan | Kaynak | Ne sağlar |
+|---|---|---|
+| `GOOGLE_CLIENT_SECRET` | Aynı Web OAuth istemcisinin sırrı | Google Calendar bağlantısı |
+| `FCM_SERVICE_ACCOUNT` | Firebase servis hesabı JSON'u, tek satır base64 | Sunucudan bildirim gönderimi |
+| `FIREBASE_WEB_CONFIG` | Firebase web uygulamasının yapılandırması, tek tırnak içinde tek satır JSON | Tarayıcıda bildirim izni |
+| `FIREBASE_VAPID_KEY` | Firebase Cloud Messaging web push sertifikası (ortak anahtar) | Tarayıcıda bildirim izni |
+
+Google Cloud projesinde Calendar API açık olmalı, OAuth izin ekranına `calendar.events` kapsamı ve test kullanıcısı olarak hesap sahibi eklenmelidir. Android bildirimleri için Firebase'den indirilen `google-services.json` dosyasını `apps/mobile/` klasörüne koyup uygulamayı yeniden derleyin. Bu dosya Git'e girmez.
 
 ## Ekip çalışması
 
@@ -70,7 +83,7 @@ Ayarlar ekranı iki istemcide aynı API'yi kullanır. Başka bir cihaz ayarları
 
 Docker, `DATA_KEY` verilmezse ilk açılışta 32 baytlık rastgele bir anahtarı `fieldkeys` biriminde oluşturur. Bu anahtar `SESSION_SECRET` değerinden bağımsızdır. Docker dışındaki API için 64 onaltılık karakterden oluşan `DATA_KEY` veya anahtar dosyasının yolunu belirten `DATA_KEY_FILE` gereklidir. Bu değeri istemcilere veya Git'e koymayın. Anahtarı kaybetmek şifrelenmiş alanları okunamaz hale getirir. Mevcut veriler yeniden şifrelenmeden anahtarı değiştirmeyin.
 
-Alan modülleri `apps/api/src/core/encryption.ts` içindeki `FieldCipher.seal(ownerId, "TaskNote.textEnc", text)` ve `open` yöntemlerini ilgili repository içinde kullanır. Her alan sahibine ve sütun adına bağlıdır. Bildirim modülü hazır olduğunda `createApp` yapılandırmasına `reschedule` bağlanır. Bu işlev aynı transaction içinde çalışır, dış servise çağrı yapmaz.
+Alan modülleri `apps/api/src/core/encryption.ts` içindeki `FieldCipher.seal(ownerId, "TaskNote.textEnc", text)` ve `open` yöntemlerini ilgili repository içinde kullanır. Her alan sahibine ve sütun adına bağlıdır. Bildirim modülü `createApp` yapılandırmasına `reschedule` işlevini bağlar. Bu işlev aynı transaction içinde çalışır, dış servise çağrı yapmaz.
 
 ### Modülleri bağlama
 

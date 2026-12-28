@@ -157,7 +157,11 @@ function Chip({
       {c.view !== "month" && (
         <>
           {a.location && <span className="meta">{a.location}</span>}
-          {a.calendarName && <span className="meta">{a.calendarName}</span>}
+          {a.calendarName && (
+            <span className="meta source" title={a.calendarName}>
+              {a.calendarName}
+            </span>
+          )}
         </>
       )}
       {sync && <span className="meta sync">{sync}</span>}

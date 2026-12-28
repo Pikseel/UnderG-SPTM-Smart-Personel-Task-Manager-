@@ -18,7 +18,11 @@
   color: white;
 }
 .planner.calendar {
+  container-type: inline-size;
   max-width: 1180px;
+}
+.planner.calendar .card {
+  padding: clamp(14px, 2vw, 26px);
 }
 .calendar .inline {
   display: flex;
@@ -91,6 +95,16 @@
   background: #dcecdc;
   font-size: 14px;
   overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.week-grid .chip {
+  padding: 6px;
+  font-size: 13px;
+}
+.planner .chip .source {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .planner .chip[aria-current] {
   outline: 2px solid #21553f;
@@ -127,13 +141,20 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-@media (max-width: 800px) {
+/* Seven columns would break words in the middle: list the days below each other. */
+@container (max-width: 860px) {
   .week-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .week-grid .cell {
+  .shell .week-grid .cell {
     min-height: 0;
   }
+  .week-grid .chip {
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 800px) {
   /* Month cells are too narrow for titles: show the number of appointments. */
   .month-grid .chip,
   .month-grid .muted {
