@@ -5,9 +5,15 @@ import { clock } from "../../../packages/contracts";
 import { createApp, type Register } from "./app";
 import { googleVerifier } from "./modules/account/auth";
 import { SchedulerService, type Jobs } from "./modules/scheduler";
+import { planningRoutes, rollover } from "./modules/planning";
+import { habitRoutes } from "./modules/habit";
+import { reviewRoutes } from "./modules/review";
 const db = new PrismaClient();
 const env = process.env;
-const jobs: Jobs = {};
+const cipher = loadCipher();
+const jobs: Jobs = {
+  rollover: (owner, today) => rollover(db, owner, today),
+};
 const scheduler = new SchedulerService(
   clock,
   () =>
@@ -17,12 +23,16 @@ const scheduler = new SchedulerService(
     }),
   jobs,
 );
-const modules: Register[] = [];
+const modules: Register[] = [
+  planningRoutes({ clock, cipher }),
+  habitRoutes({ clock }),
+  reviewRoutes({ clock, cipher }),
+];
 const app = createApp(
   db,
   {
     secret: env.SESSION_SECRET || "",
-    cipher: loadCipher(),
+    cipher,
     origin: env.WEB_ORIGIN || "http://localhost:5173",
     timeZone: env.OWNER_TIMEZONE || "Europe/Istanbul",
     ownerEmail: env.OWNER_EMAIL,

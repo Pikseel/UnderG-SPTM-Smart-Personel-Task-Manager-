@@ -7,6 +7,7 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 - `POST /auth/google` gövdesi `{"client":"web","googleIdToken":"…"}`. Web aynı origin üzerinden HttpOnly çerez alır. Android `client` alanında `android` gönderir ve yanıttaki tokenı Bearer olarak kullanır. Owner kimliği yalnızca oturumdan gelir.
 - Güncelleme ve silme için son okunan `updatedAt` gönderilir. Oluşturma da yapabilen PUT için ilk sürüm null olur. Yeni nesnelerde istemci aynı UUID'yi tekrar kullanır. Çift oluşturma ve eski sürüm 409 döner. Aynı alışkanlık kontrolünün tekrarı tersine çevrilmez, hedef `done` gönderilir.
 - Yazma işlemleri aynı transaction içinde yapılır. Modüller `await res.locals.run(scope => ...)` ile commit sonrasında yanıt verir. Sağlayıcı çağrıları transaction dışındadır. Alan doğrulaması 400, oturum 401, yetki 403, bulunamayan veya başka hesaba ait kayıt 404 döner. Hata biçimi `{"error":{"code":"CONFLICT","message":"…"}}`.
+- Haftalar pazartesi başlar; başka gün 400 döner. `GET /days/:date` ve `GET /weeks/:week` kayıt yoksa boş planı oluşturup sürümüyle döner. Geçmiş günlere görev eklenemez ve öncelik değiştirilemez (400 `PAST_DAY`). Kayıtlı değerlendirme yoksa `GET /weeks/:week/review` 404 döner. Gün devri her kaçırılan gün için ayrı transaction ile tarih sırasında çalışır ve tekrarında etkisi yoktur.
 - Takvim için manuel yenileme ve periyodik poll aynı SchedulerService.poll çağrısını paylaşır. Rollover, dispatchDue, applyExternalChange, scheduleReminder, listener ve provider arayüzleri yalnızca sunucudadır.
 
 ## Hesap verileri
@@ -52,11 +53,11 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 | recordTime | `POST /tasks/:id/time` | TimeData | TimeEntry | 501 |
 | archiveTask | `POST /tasks/:id/archive` | Confirm | Task | 501 |
 | deleteTask | `DELETE /tasks/:id` | Confirm | void | Etkin |
-| getDailyPlan | `GET /days/:date` | - | DailyPlan | 501 |
-| addTask | `POST /days/:date/tasks` | TaskRef | DailyEntry | 501 |
-| prioritize | `PUT /entries/:id/priority` | Priority | DailyEntry | 501 |
-| saveDailyNote | `PUT /days/:date/note` | TextEdit | Note | 501 |
-| hasUnfinishedA | `GET /days/:date/unfinished-a` | - | boolean | 501 |
+| getDailyPlan | `GET /days/:date` | - | DailyPlan | Etkin |
+| addTask | `POST /days/:date/tasks` | TaskRef | DailyEntry | Etkin |
+| prioritize | `PUT /entries/:id/priority` | Priority | DailyEntry | Etkin |
+| saveDailyNote | `PUT /days/:date/note` | TextEdit | Note | Etkin |
+| hasUnfinishedA | `GET /days/:date/unfinished-a` | - | boolean | Etkin |
 | createAppointment | `POST /appointments` | AppointmentData | Appointment | 501 |
 | updateAppointment | `PUT /appointments/:id` | AppointmentEdit | Appointment | 501 |
 | deleteAppointment | `DELETE /appointments/:id` | Version | void | 501 |
@@ -66,14 +67,15 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 | disconnectAccount | `DELETE /calendars/:id` | Version | void | 501 |
 | pollChanges | `POST /calendars/refresh` | - | void | 501 |
 | getAccounts | `GET /calendars` | - | CalendarAccount[] | 501 |
-| saveHabit | `PUT /habits/:id` | HabitData | Habit | 501 |
-| toggleCheck | `PUT /habits/:id/checks/:date` | HabitCheck | HabitCheck | 501 |
-| getMonth | `GET /habits/month/:month` | - | HabitGrid | 501 |
-| getWeekSummary | `GET /weeks/:week/summary` | - | WeekSummary | 501 |
-| saveRetrospective | `PUT /weeks/:week/review` | RetroData | WeeklyReview | 501 |
-| saveWeeklyPlan | `PUT /weeks/:week` | PlanData | WeeklyPlan | 501 |
-| getWeeklyPlan | `GET /weeks/:week` | - | WeeklyPlan | 501 |
-| getRetrospective | `GET /weeks/:week/review` | - | WeeklyReview | 501 |
+| saveHabit | `PUT /habits/:id` | HabitData | Habit | Etkin |
+| deleteHabit | `DELETE /habits/:id` | Version | void | Etkin |
+| toggleCheck | `PUT /habits/:id/checks/:date` | HabitCheck | HabitCheck | Etkin |
+| getMonth | `GET /habits/month/:month` | - | HabitGrid | Etkin |
+| getWeekSummary | `GET /weeks/:week/summary` | - | WeekSummary | Etkin |
+| saveRetrospective | `PUT /weeks/:week/review` | RetroData | WeeklyReview | Etkin |
+| saveWeeklyPlan | `PUT /weeks/:week` | PlanData | WeeklyPlan | Etkin |
+| getWeeklyPlan | `GET /weeks/:week` | - | WeeklyPlan | Etkin |
+| getRetrospective | `GET /weeks/:week/review` | - | WeeklyReview | Etkin |
 | registerDevice | `POST /devices` | DeviceData | void | 501 |
 | getReport | `GET /reports` | Range | Report | 501 |
 | suggestPriorities | `GET /days/:date/suggestions` | - | Suggestion[] | 501 |
