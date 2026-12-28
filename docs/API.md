@@ -8,6 +8,7 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 - Güncelleme ve silme için son okunan `updatedAt` gönderilir. Oluşturma da yapabilen PUT için ilk sürüm null olur. Yeni nesnelerde istemci aynı UUID'yi tekrar kullanır. Çift oluşturma ve eski sürüm 409 döner. Aynı alışkanlık kontrolünün tekrarı tersine çevrilmez, hedef `done` gönderilir.
 - Yazma işlemleri aynı transaction içinde yapılır. Modüller `await res.locals.run(scope => ...)` ile commit sonrasında yanıt verir. Sağlayıcı çağrıları transaction dışındadır. Alan doğrulaması 400, oturum 401, yetki 403, bulunamayan veya başka hesaba ait kayıt 404 döner. Hata biçimi `{"error":{"code":"CONFLICT","message":"…"}}`.
 - Haftalar pazartesi başlar; başka gün 400 döner. `GET /days/:date` ve `GET /weeks/:week` kayıt yoksa boş planı oluşturup sürümüyle döner. Geçmiş günlere görev eklenemez ve öncelik değiştirilemez (400 `PAST_DAY`). Kayıtlı değerlendirme yoksa `GET /weeks/:week/review` 404 döner. Gün devri her kaçırılan gün için ayrı transaction ile tarih sırasında çalışır ve tekrarında etkisi yoktur.
+- `GET /appointments?from=…&to=…` iki gün dahil en fazla 370 günü okur ve tekrarları açar. `start`/`end` gösterilen tekrarın, `seriesStart`/`seriesEnd` kaydın saatleridir. Düzenlemede kaydın saatleri gönderilir ve değişiklik bütün seriye uygulanır. `recurrence` gönderilmezse kural korunur, null kuralı kaldırır. Haftalık kural başlangıç gününü içermelidir (günler 1 pazartesi – 7 pazar). Tekrarlar Owner saat dilimindeki yerel saati korur. Takvime bağlanmış randevunun `calendarAccountId` alanı değiştirilemez.
 - Takvim için manuel yenileme ve periyodik poll aynı SchedulerService.poll çağrısını paylaşır. Rollover, dispatchDue, applyExternalChange, scheduleReminder, listener ve provider arayüzleri yalnızca sunucudadır.
 
 ## Hesap verileri
@@ -58,11 +59,11 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 | prioritize | `PUT /entries/:id/priority` | Priority | DailyEntry | Etkin |
 | saveDailyNote | `PUT /days/:date/note` | TextEdit | Note | Etkin |
 | hasUnfinishedA | `GET /days/:date/unfinished-a` | - | boolean | Etkin |
-| createAppointment | `POST /appointments` | AppointmentData | Appointment | 501 |
-| updateAppointment | `PUT /appointments/:id` | AppointmentEdit | Appointment | 501 |
-| deleteAppointment | `DELETE /appointments/:id` | Version | void | 501 |
-| getAppointments | `GET /appointments` | Range | Appointment[] | 501 |
-| addAppointmentNote | `POST /appointments/:id/notes` | NewText | Note | 501 |
+| createAppointment | `POST /appointments` | AppointmentData | Appointment | Etkin |
+| updateAppointment | `PUT /appointments/:id` | AppointmentEdit | Appointment | Etkin |
+| deleteAppointment | `DELETE /appointments/:id` | Version | void | Etkin |
+| getAppointments | `GET /appointments` | Range | Appointment[] | Etkin |
+| addAppointmentNote | `POST /appointments/:id/notes` | NewText | Note | Etkin |
 | connectAccount | `POST /calendars` | Connect | CalendarAccount | 501 |
 | disconnectAccount | `DELETE /calendars/:id` | Version | void | 501 |
 | pollChanges | `POST /calendars/refresh` | - | void | 501 |

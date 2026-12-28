@@ -32,7 +32,7 @@ export type AppointmentsOn = (
 export type PlanningDeps = {
   clock: ClockGateway;
   cipher: FieldCipher;
-  appointmentsOn?: AppointmentsOn;
+  appointmentsOn: AppointmentsOn;
 };
 
 const uuid = z.uuid();
@@ -151,9 +151,8 @@ const noteInput = z.strictObject({
 const taskRef = z.strictObject({ taskId: uuid });
 
 export function planningRoutes(deps: PlanningDeps) {
-  const { clock, cipher } = deps;
+  const { clock, cipher, appointmentsOn } = deps;
   const service = planningService(deps);
-  const appointmentsOn = deps.appointmentsOn ?? storedAppointments;
   return (api: Router) => {
     const today = (zone: string) => localDate(clock.now(), zone);
     api.get("/days/:date", async (req, res) => {
@@ -259,71 +258,3 @@ export function planningRoutes(deps: PlanningDeps) {
     });
   };
 }
-
-// Offset of a time zone at an instant, in milliseconds.
-function offset(at: number, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(at));
-  const get = (t: string) => Number(parts.find((p) => p.type === t)!.value);
-  return (
-    Date.UTC(
-      get("year"),
-      get("month") - 1,
-      get("day"),
-      get("hour"),
-      get("minute"),
-      get("second"),
-    ) -
-    Math.floor(at / 1000) * 1000
-  );
-}
-// UTC instant of local midnight at the start of `day` in `timeZone`.
-export function startOfDay(day: string, timeZone: string) {
-  const guess = toDate(day).getTime();
-  let at = guess - offset(guess, timeZone);
-  at = guess - offset(at, timeZone);
-  return new Date(at);
-}
-
-// Read-only default until AppointmentService (SS-8) is registered: single appointments
-// that overlap the owner's local day. Recurrence expansion belongs to SS-8.
-const storedAppointments: AppointmentsOn = async (
-  { tx, ownerId },
-  day,
-  zone,
-) => {
-  const from = startOfDay(day, zone);
-  const to = startOfDay(addDays(day, 1), zone);
-  const rows = await tx.appointment.findMany({
-    where: { ownerId, start: { lt: to }, end: { gt: from } },
-    include: { recurrenceRule: true },
-    orderBy: { start: "asc" },
-  });
-  return rows.map((a) => ({
-    id: a.id,
-    updatedAt: a.updatedAt.toISOString(),
-    title: a.title,
-    start: a.start.toISOString(),
-    end: a.end.toISOString(),
-    location: a.location,
-    missionId: a.missionId,
-    calendarAccountId: a.calendarAccountId,
-    recurrence: a.recurrenceRule
-      ? {
-          frequency: a.recurrenceRule.frequency,
-          daysOfWeek: a.recurrenceRule.daysOfWeek,
-          ...(a.recurrenceRule.endDate
-            ? { endDate: toDay(a.recurrenceRule.endDate) }
-            : {}),
-        }
-      : null,
-  }));
-};

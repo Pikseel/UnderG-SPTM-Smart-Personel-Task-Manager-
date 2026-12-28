@@ -121,6 +121,7 @@ export type EventData = {
   start: Instant;
   end: Instant;
   location: string;
+  // Days are 1 (Monday) to 7 (Sunday), as in Settings.weeklyReviewDay.
   recurrence?: {
     frequency: Frequency;
     daysOfWeek: number[];
@@ -133,7 +134,18 @@ export type AppointmentData = EventData & {
   calendarAccountId?: Id | null;
 };
 export type AppointmentEdit = Version & Omit<AppointmentData, "id">;
-export type Appointment = Row & AppointmentData;
+// Reading a range expands recurring appointments (FR-48): `start`/`end` belong to the shown
+// occurrence, `seriesStart`/`seriesEnd` are the stored times that an edit sends back.
+export type Appointment = Row &
+  AppointmentData & {
+    seriesStart: Instant;
+    seriesEnd: Instant;
+    notes: Note[];
+    calendarName: string | null;
+    syncState: AppointmentSync;
+  };
+// NONE: not linked to an external calendar. PENDING/FAILED: "will sync later" (FR-58).
+export type AppointmentSync = "NONE" | "SYNCED" | "PENDING" | "FAILED";
 export type Connect = { provider: ProviderType; authCode: string };
 export type CalendarAccount = Row & {
   provider: ProviderType;

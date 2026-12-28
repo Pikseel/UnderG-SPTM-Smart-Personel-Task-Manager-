@@ -8,9 +8,15 @@ import { SchedulerService, type Jobs } from "./modules/scheduler";
 import { planningRoutes, rollover } from "./modules/planning";
 import { habitRoutes } from "./modules/habit";
 import { reviewRoutes } from "./modules/review";
+import {
+  appointmentRoutes,
+  appointmentService,
+  appointmentsOn,
+} from "./modules/appointment";
 const db = new PrismaClient();
 const env = process.env;
 const cipher = loadCipher();
+const appointments = appointmentService({ clock, cipher });
 const jobs: Jobs = {
   rollover: (owner, today) => rollover(db, owner, today),
 };
@@ -24,7 +30,12 @@ const scheduler = new SchedulerService(
   jobs,
 );
 const modules: Register[] = [
-  planningRoutes({ clock, cipher }),
+  planningRoutes({
+    clock,
+    cipher,
+    appointmentsOn: appointmentsOn(appointments),
+  }),
+  appointmentRoutes(appointments),
   habitRoutes({ clock }),
   reviewRoutes({ clock, cipher }),
 ];
