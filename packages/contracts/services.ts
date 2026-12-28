@@ -257,6 +257,7 @@ export const routes = {
   getWeeklyPlan: { method: "GET", path: "/weeks/:week" },
   getRetrospective: { method: "GET", path: "/weeks/:week/review" },
   registerDevice: { method: "POST", path: "/devices" },
+  unregisterDevice: { method: "DELETE", path: "/devices" },
   getReport: { method: "GET", path: "/reports" },
   suggestPriorities: { method: "GET", path: "/days/:date/suggestions" },
   suggestNextWeek: { method: "GET", path: "/weeks/:week/suggestions" },
@@ -392,6 +393,11 @@ export interface Operations {
     output: WeeklyReview;
   };
   registerDevice: { params: undefined; input: DeviceData; output: void };
+  unregisterDevice: {
+    params: undefined;
+    input: Pick<DeviceData, "token">;
+    output: void;
+  };
   getReport: { params: undefined; input: Range; output: Report };
   suggestPriorities: {
     params: { date: string };
@@ -455,8 +461,10 @@ export interface CalendarProvider {
     revision: string,
   ): Promise<void>;
 }
+// Title and time only, never notes or mission texts (SDD 3.5).
+export type NotificationMessage = { title: string; body: string };
 export interface NotificationChannel {
-  send(device: DeviceData, message: string): Promise<void>;
+  send(device: DeviceData, message: NotificationMessage): Promise<void>;
 }
 export interface InternalServices {
   rollover(today: Day): Promise<void>;

@@ -22,6 +22,8 @@ export async function harness<T extends { modules: Modules }>(
     context: Base &
       T & {
         owner: { id: string; timeZone: string };
+        // Sessions last a day: sign in again after moving the clock further.
+        signIn: () => Promise<void>;
         call: (
           method: "get" | "post" | "put" | "delete",
           path: string,
@@ -71,18 +73,26 @@ export async function harness<T extends { modules: Modules }>(
         parts.modules,
       ),
     );
-    const { body } = await api
-      .post("/api/auth/google")
-      .send({ client: "android", googleIdToken: "owner" })
-      .expect(200);
+    let token = "";
+    let id = "";
+    const signIn = async () => {
+      const { body } = await api
+        .post("/api/auth/google")
+        .send({ client: "android", googleIdToken: "owner" })
+        .expect(200);
+      token = body.token;
+      id = body.session.id;
+    };
+    await signIn();
     await work({
       ...base,
       ...parts,
-      owner: { id: body.session.id, timeZone: "Europe/Istanbul" },
+      signIn,
+      owner: { id, timeZone: "Europe/Istanbul" },
       call: (method, path, data) => {
         const r = api[method]("/api/" + path).set(
           "Authorization",
-          "Bearer " + body.token,
+          "Bearer " + token,
         );
         return data ? r.send(data) : r;
       },

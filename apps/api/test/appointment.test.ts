@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
-import { instantOf, wallClock } from "../src/core/zone";
+import { instantOf, wallClock } from "../../../packages/contracts";
 import {
   appointmentRoutes,
   appointmentService,

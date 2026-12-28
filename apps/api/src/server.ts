@@ -13,12 +13,27 @@ import {
   appointmentService,
   appointmentsOn,
 } from "./modules/appointment";
+import {
+  loadChannels,
+  notificationRoutes,
+  notificationService,
+  reminderControl,
+} from "./modules/notification";
 const db = new PrismaClient();
 const env = process.env;
 const cipher = loadCipher();
-const appointments = appointmentService({ clock, cipher });
+const origin = env.WEB_ORIGIN || "http://localhost:5173";
+const channels = loadChannels(env.FCM_SERVICE_ACCOUNT, origin);
+const reminders = reminderControl({ clock });
+const notifications = notificationService({ db, clock, reminders, channels });
+const appointments = appointmentService({
+  clock,
+  cipher,
+  listeners: [reminders.appointmentListener],
+});
 const jobs: Jobs = {
   rollover: (owner, today) => rollover(db, owner, today),
+  dispatchDue: notifications.dispatchDue,
 };
 const scheduler = new SchedulerService(
   clock,
@@ -36,6 +51,7 @@ const modules: Register[] = [
     appointmentsOn: appointmentsOn(appointments),
   }),
   appointmentRoutes(appointments),
+  notificationRoutes({ clock }),
   habitRoutes({ clock }),
   reviewRoutes({ clock, cipher }),
 ];
@@ -44,11 +60,14 @@ const app = createApp(
   {
     secret: env.SESSION_SECRET || "",
     cipher,
-    origin: env.WEB_ORIGIN || "http://localhost:5173",
+    origin,
     timeZone: env.OWNER_TIMEZONE || "Europe/Istanbul",
     ownerEmail: env.OWNER_EMAIL,
     verify: googleVerifier(env.GOOGLE_CLIENT_ID),
     clock,
+    reschedule: reminders.reschedule,
+    // Habit reminders need a delivery channel, so they are offered only with FCM.
+    supportedFeatures: env.FCM_SERVICE_ACCOUNT ? ["habitReminders"] : [],
   },
   modules,
 );

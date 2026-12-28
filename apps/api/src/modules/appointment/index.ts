@@ -17,7 +17,7 @@ import {
   nextVersion,
   type Scope,
 } from "../../core/storage";
-import { instantOf, wallClock } from "../../core/zone";
+import { instantOf, wallClock } from "../../../../../packages/contracts";
 import { addDays, day, parseDay, toDate, toDay } from "../planning/days";
 import { occurrences, weekday, type Occurrence } from "./recurrence";
 

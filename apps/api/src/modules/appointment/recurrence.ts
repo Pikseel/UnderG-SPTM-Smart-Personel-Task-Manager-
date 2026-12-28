@@ -1,5 +1,5 @@
 import type { Frequency } from "../../../../../packages/contracts";
-import { instantOf, wallClock } from "../../core/zone";
+import { instantOf, wallClock } from "../../../../../packages/contracts";
 import { addDays, toDate, toDay } from "../planning/days";
 
 export type Series = {

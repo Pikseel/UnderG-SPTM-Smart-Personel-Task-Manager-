@@ -11,7 +11,7 @@ import { addDays, parseWeek, toDate } from "../src/modules/planning/days";
 import { habitRoutes } from "../src/modules/habit";
 import { reviewRoutes } from "../src/modules/review";
 import { appointmentService, appointmentsOn } from "../src/modules/appointment";
-import { instantOf } from "../src/core/zone";
+import { instantOf } from "../../../packages/contracts";
 
 const startOfDay = (day: string, zone: string) =>
   instantOf(day, "00:00:00.000", zone);

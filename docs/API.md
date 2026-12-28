@@ -9,6 +9,7 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 - Yazma işlemleri aynı transaction içinde yapılır. Modüller `await res.locals.run(scope => ...)` ile commit sonrasında yanıt verir. Sağlayıcı çağrıları transaction dışındadır. Alan doğrulaması 400, oturum 401, yetki 403, bulunamayan veya başka hesaba ait kayıt 404 döner. Hata biçimi `{"error":{"code":"CONFLICT","message":"…"}}`.
 - Haftalar pazartesi başlar; başka gün 400 döner. `GET /days/:date` ve `GET /weeks/:week` kayıt yoksa boş planı oluşturup sürümüyle döner. Geçmiş günlere görev eklenemez ve öncelik değiştirilemez (400 `PAST_DAY`). Kayıtlı değerlendirme yoksa `GET /weeks/:week/review` 404 döner. Gün devri her kaçırılan gün için ayrı transaction ile tarih sırasında çalışır ve tekrarında etkisi yoktur.
 - `GET /appointments?from=…&to=…` iki gün dahil en fazla 370 günü okur ve tekrarları açar. `start`/`end` gösterilen tekrarın, `seriesStart`/`seriesEnd` kaydın saatleridir. Düzenlemede kaydın saatleri gönderilir ve değişiklik bütün seriye uygulanır. `recurrence` gönderilmezse kural korunur, null kuralı kaldırır. Haftalık kural başlangıç gününü içermelidir (günler 1 pazartesi – 7 pazar). Tekrarlar Owner saat dilimindeki yerel saati korur. Takvime bağlanmış randevunun `calendarAccountId` alanı değiştirilemez.
+- Hatırlatmalar kaynak kaydın değiştiği transaction içinde planlanır. SS-6, görev değişikliklerinde aynı `scope` ile `reminders.taskListener(scope).taskChanged(task)` çağırmalıdır. Gönderilemeyen hatırlatma 30 dakika boyunca yeniden denenir. `FCM_SERVICE_ACCOUNT` yoksa planlama sürer, gönderim yapılmaz ve `habitReminders` desteklenen özelliklerde görünmez.
 - Takvim için manuel yenileme ve periyodik poll aynı SchedulerService.poll çağrısını paylaşır. Rollover, dispatchDue, applyExternalChange, scheduleReminder, listener ve provider arayüzleri yalnızca sunucudadır.
 
 ## Hesap verileri
@@ -77,7 +78,8 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 | saveWeeklyPlan | `PUT /weeks/:week` | PlanData | WeeklyPlan | Etkin |
 | getWeeklyPlan | `GET /weeks/:week` | - | WeeklyPlan | Etkin |
 | getRetrospective | `GET /weeks/:week/review` | - | WeeklyReview | Etkin |
-| registerDevice | `POST /devices` | DeviceData | void | 501 |
+| registerDevice | `POST /devices` | DeviceData | void | Etkin |
+| unregisterDevice | `DELETE /devices` | token | void | Etkin |
 | getReport | `GET /reports` | Range | Report | 501 |
 | suggestPriorities | `GET /days/:date/suggestions` | - | Suggestion[] | 501 |
 | suggestNextWeek | `GET /weeks/:week/suggestions` | - | Suggestion[] | 501 |
