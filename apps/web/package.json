@@ -7,8 +7,8 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@firebase/app": "^0.16.8",
-    "@firebase/messaging": "^0.13.4",
+    "@firebase/app": "^0.14.0",
+    "@firebase/messaging": "^0.12.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "@react-oauth/google": "^0.12.2",
