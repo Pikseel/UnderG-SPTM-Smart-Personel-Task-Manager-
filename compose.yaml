@@ -69,6 +69,8 @@ services:
     environment:
       API_PROXY_TARGET: http://api:3000
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      FIREBASE_WEB_CONFIG: ${FIREBASE_WEB_CONFIG:-}
+      FIREBASE_VAPID_KEY: ${FIREBASE_VAPID_KEY:-}
     ports:
       - "127.0.0.1:${WEB_PORT:-5173}:5173"
     volumes:

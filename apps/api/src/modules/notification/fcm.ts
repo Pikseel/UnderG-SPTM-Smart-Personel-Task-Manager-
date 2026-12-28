@@ -59,7 +59,9 @@ export function fcmChannels(options: {
     },
   });
   return {
-    FCM: channel({ android: { priority: "HIGH" } }),
+    FCM: channel({
+      android: { priority: "HIGH", notification: { channel_id: "reminders" } },
+    }),
     WEB_PUSH: channel({
       webpush: {
         headers: { Urgency: "high" },
