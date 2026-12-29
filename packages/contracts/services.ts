@@ -23,6 +23,17 @@ export type NewText = { id: Id; text: string };
 export type Confirm = Version & { confirmed: true };
 export type Completion = Version & { date: Day };
 export type Vision = Row & { text: string; values: Value[] };
+export type Progress = {
+  goals: Record<string, number>;
+  missions: Record<string, number>;
+};
+export type VisionBoard = {
+  progress: Progress;
+  vision: Vision | null;
+  missions: Mission[];
+  roles: Role[];
+  goals: Goal[];
+};
 export type ValueData = Edit & Named & { visionId: Id };
 export type Value = Row & ValueData;
 export type MissionAnswers = { answers: string[] };
@@ -170,7 +181,11 @@ export type SyncNotice = Row & {
 };
 export type SyncChoice = { choice: "LOCAL" | "REMOTE" };
 // Optional external services that this installation has credentials for.
-export type Integrations = { calendar: boolean; notifications: boolean };
+export type Integrations = {
+  calendar: boolean;
+  notifications: boolean;
+  tasks?: boolean;
+};
 export type HabitData = Edit & {
   name: string;
   type: HabitType;
@@ -225,6 +240,7 @@ export type ExportFile = {
 
 export const routes = {
   getVision: { method: "GET", path: "/vision" },
+  getVisionBoard: { method: "GET", path: "/vision-board" },
   saveVision: { method: "PUT", path: "/vision" },
   saveValue: { method: "PUT", path: "/values/:id" },
   deleteValue: { method: "DELETE", path: "/values/:id" },
@@ -247,6 +263,8 @@ export const routes = {
   getAchievements: { method: "GET", path: "/achievements" },
   capture: { method: "POST", path: "/inbox" },
   getInbox: { method: "GET", path: "/inbox" },
+  inboxAppointment: { method: "POST", path: "/inbox/:id/appointment" },
+  inboxNote: { method: "POST", path: "/inbox/:id/note" },
   processItem: { method: "POST", path: "/inbox/:id/process" },
   discardInboxItem: { method: "DELETE", path: "/inbox/:id" },
   createTask: { method: "POST", path: "/tasks" },
@@ -300,7 +318,8 @@ export const routes = {
   deleteAllData: { method: "DELETE", path: "/account" },
 } as const;
 export interface Operations {
-  getVision: { params: undefined; input: undefined; output: Vision };
+  getVision: { params: undefined; input: undefined; output: Vision | null };
+  getVisionBoard: { params: undefined; input: undefined; output: VisionBoard };
   saveVision: { params: undefined; input: TextEdit; output: Vision };
   saveValue: { params: { id: string }; input: ValueData; output: Value };
   deleteValue: { params: { id: string }; input: Version; output: void };
@@ -335,6 +354,25 @@ export interface Operations {
   getAchievements: { params: undefined; input: undefined; output: Goal[] };
   capture: { params: undefined; input: NewText; output: InboxItem };
   getInbox: { params: undefined; input: undefined; output: InboxItem[] };
+  inboxAppointment: {
+    params: { id: string };
+    input: Version & {
+      appointment: Pick<
+        AppointmentData,
+        "id" | "title" | "start" | "end" | "location"
+      >;
+    };
+    output: Appointment;
+  };
+  inboxNote: {
+    params: { id: string };
+    input: Version & {
+      date: Day;
+      noteVersion: string | null;
+      confirmed: boolean;
+    };
+    output: Note;
+  };
   processItem: { params: { id: string }; input: ProcessItem; output: Task };
   discardInboxItem: { params: { id: string }; input: Confirm; output: void };
   createTask: { params: undefined; input: TaskData; output: Task };

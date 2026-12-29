@@ -132,6 +132,24 @@ export function CalendarScreen(props: ScreenProps) {
   );
 }
 
+function SyncStatus({ appointment }: { appointment: Appointment }) {
+  const state = appointment.syncState;
+  if (state === "NONE") return null;
+  return (
+    <Text
+      accessibilityLiveRegion="polite"
+      style={
+        state === "SYNCED"
+          ? ui.status
+          : state === "FAILED"
+            ? ui.error
+            : ui.muted
+      }
+    >
+      {syncLabels[state]}
+    </Text>
+  );
+}
 function Entry({
   c,
   a,
@@ -141,7 +159,6 @@ function Entry({
   a: Appointment;
   day: string;
 }) {
-  const sync = syncLabels[a.syncState];
   return (
     <Pressable
       accessibilityRole="button"
@@ -159,7 +176,7 @@ function Entry({
           .filter(Boolean)
           .join(" · ")}
       </Text>
-      {sync ? <Text style={ui.muted}>{sync}</Text> : null}
+      <SyncStatus appointment={a} />
     </Pressable>
   );
 }
@@ -398,9 +415,7 @@ function AppointmentCard({ c }: { c: CalendarState }) {
           onChange={field("calendarAccountId")}
         />
       ) : null}
-      {a && syncLabels[a.syncState] ? (
-        <Text style={ui.muted}>{syncLabels[a.syncState]}</Text>
-      ) : null}
+      {a ? <SyncStatus appointment={a} /> : null}
       {c.error ? (
         <Text accessibilityRole="alert" style={ui.error}>
           {c.error}
@@ -464,7 +479,7 @@ function AppointmentCard({ c }: { c: CalendarState }) {
             disabled={c.busy || !c.note.trim()}
             onPress={c.addNote}
           />
-          {missions.length ? (
+          {c.integrations?.tasks && missions.length ? (
             <>
               <Field
                 label="Takip görevi"
