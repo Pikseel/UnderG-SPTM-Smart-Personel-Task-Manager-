@@ -95,6 +95,7 @@ export function insightService({ cipher }: { cipher: FieldCipher }) {
         select: {
           id: true,
           title: true,
+          completedOn: true,
           taskRows: { select: { status: true } },
         },
       });
@@ -145,9 +146,11 @@ export function insightService({ cipher }: { cipher: FieldCipher }) {
           return {
             goalId: g.id,
             title: g.title,
-            progress: g.taskRows.length
-              ? Math.round((done / g.taskRows.length) * 100)
-              : 0,
+            progress: g.completedOn
+              ? 100
+              : g.taskRows.length
+                ? Math.round((done / g.taskRows.length) * 100)
+                : 0,
           };
         }),
         timeByMission: [...missions.values()].sort(

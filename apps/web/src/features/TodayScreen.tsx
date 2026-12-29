@@ -7,7 +7,6 @@ import {
   ChevronRight,
   RefreshCw,
 } from "lucide-react";
-import { useMissionText } from "../../../../packages/client-core/inbox";
 import type { ScreenProps } from "../../../../packages/client-core";
 import {
   classes,
@@ -23,18 +22,11 @@ import "./planning.css";
 // DailyPlanView (FR-36–FR-46).
 export function TodayScreen(props: ScreenProps) {
   const d = useDailyPlan(props);
-  const mission = useMissionText(props);
   const [pick, setPick] = useState("");
   const zone = props.session.timeZone;
   const entries = d.plan?.entries ?? [];
   return (
     <div className="planner" aria-busy={d.busy}>
-      {mission && (
-        <aside style={{ overflowWrap: "anywhere" }}>
-          <strong>Ana misyonum</strong>
-          <p style={{ whiteSpace: "pre-wrap" }}>{mission}</p>
-        </aside>
-      )}
       <div className="card">
         <div className="bar">
           <button

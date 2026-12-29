@@ -150,34 +150,6 @@ const noteInput = z.strictObject({
 });
 const taskRef = z.strictObject({ taskId: uuid });
 
-export async function saveDailyNote(
-  scope: Scope,
-  day: string,
-  today: string,
-  input: z.infer<typeof noteInput>,
-  { cipher, clock }: Pick<PlanningDeps, "clock" | "cipher">,
-) {
-  const { tx, ownerId } = scope;
-  const plan = await ensurePlan(scope, day, today);
-  const textEnc = cipher.seal(ownerId, "DailyNote.textEnc", input.text);
-  // FR-45: one note per date; the first save sends updatedAt null.
-  if (input.updatedAt === null)
-    return tx.dailyNote.create({
-      data: { ownerId, dailyPlanId: plan.id, textEnc },
-    });
-  const version = new Date(input.updatedAt);
-  const result = await tx.dailyNote.updateMany({
-    where: { ownerId, dailyPlanId: plan.id, updatedAt: version },
-    data: { textEnc, updatedAt: nextVersion(version, clock.now()) },
-  });
-  await checkWrite(result, () =>
-    tx.dailyNote.findUnique({ where: { dailyPlanId: plan.id } }),
-  );
-  return tx.dailyNote.findUniqueOrThrow({
-    where: { dailyPlanId: plan.id },
-  });
-}
-
 export function planningRoutes(deps: PlanningDeps) {
   const { clock, cipher, appointmentsOn } = deps;
   const service = planningService(deps);
@@ -247,9 +219,27 @@ export function planningRoutes(deps: PlanningDeps) {
       const day = parseDay(req.params.date);
       const input = noteInput.parse(req.body);
       const zone = res.locals.session.timeZone;
-      const note = await res.locals.run((scope) =>
-        saveDailyNote(scope, day, today(zone), input, deps),
-      );
+      const note = await res.locals.run(async (scope) => {
+        const { tx, ownerId } = scope;
+        const plan = await ensurePlan(scope, day, today(zone));
+        const textEnc = cipher.seal(ownerId, "DailyNote.textEnc", input.text);
+        // FR-45: one note per date; the first save sends updatedAt null.
+        if (input.updatedAt === null)
+          return tx.dailyNote.create({
+            data: { ownerId, dailyPlanId: plan.id, textEnc },
+          });
+        const version = new Date(input.updatedAt);
+        const result = await tx.dailyNote.updateMany({
+          where: { ownerId, dailyPlanId: plan.id, updatedAt: version },
+          data: { textEnc, updatedAt: nextVersion(version, clock.now()) },
+        });
+        await checkWrite(result, () =>
+          tx.dailyNote.findUnique({ where: { dailyPlanId: plan.id } }),
+        );
+        return tx.dailyNote.findUniqueOrThrow({
+          where: { dailyPlanId: plan.id },
+        });
+      });
       res.json(service.noteView(note));
     });
     api.get("/days/:date/unfinished-a", async (req, res) => {
