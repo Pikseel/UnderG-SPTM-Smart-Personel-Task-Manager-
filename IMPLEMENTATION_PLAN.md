@@ -63,7 +63,7 @@ Bu sıra birleştirme önceliğidir. Abdullah'ın aşağıdaki A0 tesliminden so
 - Görev notları, erteleme, tamamlama, arşivleme ve onaylı kalıcı silmeyi geliştir. Master listeden tamamlanan görevin tamamlanma günündeki DailyTaskEntry kaydı aynı transaction içinde oluşur.
 - Seçilen ek kapsam için checklist, bağlam etiketleri, Next Action ve süre kayıtlarını geliştir.
 - TaskListener bildirimlerini transaction içinde üret; bildirim modülünü doğrudan çağırarak döngüsel bağımlılık oluşturma.
-- Görev modülünün arayüzü Akif'in sorumluluğundadır. Inbox, `createTask` işlemini kendi transaction'ı içinde çağırır. Arayüz değişirse çağıran yerler aynı PR'da güncellenir.
+- Görev modülünün arayüzü Akif'in sorumluluğundadır. Inbox dönüşümü `processItem` ile yapılır: `createTask` çağrısı ve Inbox kaydının silinmesi aynı transaction içindedir, ikisi birlikte kaydedilir veya geri alınır. Arayüz değişirse çağıran yerler aynı PR'da güncellenir.
 - Görev verisini kullanan modüllerin uyarlamasını o modülün sahibi yapar.
 
 **Ekranlar:** TaskForm, TaskListView ve QuadrantView. Görev seçici diğer ekranlarda yeniden kullanılabilir olmalı.

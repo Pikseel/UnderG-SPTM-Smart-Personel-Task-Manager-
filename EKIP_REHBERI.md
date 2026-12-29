@@ -52,7 +52,7 @@ Güncel `main` üzerindeyken **yalnızca kendi satırınızdaki komutu** çalı�
 
 | Kişi | Kapsam | İlk kez dal açma |
 |---|---|---|
-| Abdullah | Altyapı, ayarlar, vizyon, misyon, roller, hedefler ve Inbox | Kendi özellik dalı |
+| Abdullah | Altyapı, ayarlar, vizyon, misyon, roller, hedefler ve Inbox | `git switch -c feature/abdullah-mission-inbox` |
 | Akif | Görev yönetimi | `git switch -c feature/akif-tasks` |
 | Yusuf | Günlük plan, gün devri, alışkanlıklar, haftalık plan ve değerlendirme | `git switch -c feature/yusuf-planning-review` |
 | Yunus | Randevular, Google Calendar, bildirimler, raporlar ve öneriler | `git switch -c feature/yunus-calendar-notifications` |
