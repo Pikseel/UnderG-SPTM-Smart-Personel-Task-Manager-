@@ -1,4 +1,5 @@
 import { Text, TextInput, View } from "react-native";
+import { useMissionText } from "../../../../packages/client-core/inbox";
 import type { ScreenProps } from "../../../../packages/client-core";
 import {
   classes,
@@ -13,10 +14,16 @@ import { Button, Card, Feedback, ui } from "./ui";
 // DailyPlanView on Android (FR-36–FR-46).
 export function TodayScreen(props: ScreenProps) {
   const d = useDailyPlan(props);
+  const mission = useMissionText(props);
   const zone = props.session.timeZone;
   const entries = d.plan?.entries ?? [];
   return (
     <View style={ui.screen}>
+      {mission ? (
+        <Card title="Ana misyonum">
+          <Text style={ui.text}>{mission}</Text>
+        </Card>
+      ) : null}
       <Card>
         <View style={ui.between}>
           <Button title="‹" label="Önceki gün" onPress={() => d.shift(-1)} />

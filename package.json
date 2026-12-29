@@ -19,7 +19,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p apps/api/tsconfig.json && npm run build -w @sptm/web",
     "start": "node dist/apps/api/src/server.js",
-    "test": "tsx --test apps/api/test/*.test.ts",
+    "test": "tsx --test --test-concurrency=2 apps/api/test/*.test.ts",
     "bundle:android": "npm run bundle -w @sptm/mobile"
   },
   "devDependencies": {

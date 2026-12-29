@@ -71,11 +71,16 @@ export function calendarRoutes(deps: {
   poll: (owner: Owner) => Promise<void>;
   provider?: CalendarProvider;
   notifications: boolean;
+  tasks?: boolean;
 }) {
   const { db, cipher, sync, poll, provider, notifications } = deps;
   return (api: Router) => {
     api.get("/integrations", (_req, res) => {
-      const view: Integrations = { calendar: !!provider, notifications };
+      const view: Integrations = {
+        calendar: !!provider,
+        notifications,
+        tasks: !!deps.tasks,
+      };
       res.json(view);
     });
     api.get("/calendars", async (_req, res) => {

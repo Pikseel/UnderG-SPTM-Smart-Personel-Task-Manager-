@@ -121,8 +121,15 @@
   margin-left: 5px;
   vertical-align: -1px;
 }
-.planner .chip .sync {
+.planner .sync[data-sync] {
   color: #7a4b00;
+}
+.planner .sync[data-sync="SYNCED"] {
+  color: #16633e;
+  font-weight: 600;
+}
+.planner .sync[data-sync="FAILED"] {
+  color: #972e20;
 }
 .month-grid .chip .name {
   display: block;

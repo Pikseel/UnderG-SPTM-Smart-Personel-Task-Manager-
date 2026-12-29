@@ -180,11 +180,10 @@ function fakeGoogle(now: () => Date) {
   };
 }
 
-const setup = ({
-  db,
-  clock,
-  cipher,
-}: Parameters<Parameters<typeof harness>[1]>[0]) => {
+const setup = (
+  { db, clock, cipher }: Parameters<Parameters<typeof harness>[1]>[0],
+  immediate = false,
+) => {
   const google = fakeGoogle(clock.now);
   const adapter = googleCalendar({
     clientId: "id",
@@ -209,14 +208,28 @@ const setup = ({
     listeners: [calendarListener(clock)],
   });
   const sync = calendarSync({ db, clock, cipher, appointments, provider });
-  const scheduler = new SchedulerService(clock, async () => null, {
-    pollChanges: sync.pollChanges,
-  });
+  const errors: string[] = [];
+  const scheduler = new SchedulerService(
+    clock,
+    () =>
+      db.user.findFirst({
+        select: { id: true, timeZone: true },
+      }),
+    {
+      pollChanges: sync.pollChanges,
+    },
+    (job) => errors.push(job),
+  );
   return {
     google,
     revoked,
+    scheduler,
+    errors,
     modules: [
-      appointmentRoutes(appointments),
+      appointmentRoutes(
+        appointments,
+        immediate ? (owner) => scheduler.afterCalendarWrite(owner) : undefined,
+      ),
       calendarRoutes({
         db,
         cipher,
@@ -228,6 +241,82 @@ const setup = ({
     ],
   };
 };
+
+test(
+  "bağlı randevu kaydedilince, değişince ve silinince yenileme beklenmez",
+  withDatabase,
+  () =>
+    harness(
+      "2026-12-28T08:00:00Z",
+      (base) => setup(base, true),
+      async (t) => {
+        const { call, google, scheduler, clock, errors, db } = t;
+        const { body: account } = await call("post", "calendars", {
+          provider: "GOOGLE",
+          authCode: "immediate",
+          client: "web",
+        }).expect(200);
+        const fields = {
+          title: "Toplantı",
+          start: "2026-12-30T10:00:00.000Z",
+          end: "2026-12-30T11:00:00.000Z",
+          location: "",
+        };
+        google.state.calls.length = 0;
+        await call("post", "appointments", {
+          id: randomUUID(),
+          ...fields,
+        }).expect(200);
+        await scheduler.stop();
+        assert.deepEqual(google.state.calls, []);
+        const linked = { ...fields, calendarAccountId: account.id };
+        const { body: created } = await call("post", "appointments", {
+          id: randomUUID(),
+          ...linked,
+        }).expect(200);
+        // Drain background work without triggering a manual poll.
+        await scheduler.stop();
+        assert.equal(google.events.size, 1);
+        const eventId = [...google.events.keys()][0];
+        assert.equal(google.events.get(eventId)?.summary, fields.title);
+        const path = "appointments/" + created.id;
+        clock.set("2026-12-28T08:01:00Z");
+        const { body: edited } = await call("put", path, {
+          ...linked,
+          title: "Yeni başlık",
+          updatedAt: created.updatedAt,
+        }).expect(200);
+        await scheduler.stop();
+        assert.equal(google.events.get(eventId)?.summary, "Yeni başlık");
+        const count = google.state.calls.length;
+        await call("delete", path, { updatedAt: created.updatedAt }).expect(
+          409,
+        );
+        await scheduler.stop();
+        assert.equal(google.state.calls.length, count);
+        clock.set("2026-12-28T08:02:00Z");
+        await call("delete", path, { updatedAt: edited.updatedAt }).expect(204);
+        await scheduler.stop();
+        assert.equal(google.events.get(eventId)?.status, "cancelled");
+        assert.deepEqual(errors, []);
+
+        google.state.down = true;
+        const id = randomUUID();
+        await call("post", "appointments", { id, ...linked }).expect(200);
+        await scheduler.stop();
+        assert.deepEqual(errors, ["poll"]);
+        const record = () =>
+          db.syncRecord.findUniqueOrThrow({ where: { appointmentId: id } });
+        assert.equal((await record()).status, "FAILED");
+        google.state.down = false;
+        await scheduler.tick();
+        await scheduler.stop();
+        assert.equal((await record()).pendingOperation, "NONE");
+        assert.equal((await record()).status, "SYNCED");
+        assert.equal(google.events.size, 2);
+      },
+    ),
+);
 
 test("PostgreSQL ile Google Calendar eşitlemesi", withDatabase, () =>
   harness("2026-12-28T08:00:00Z", setup, async (t) => {
