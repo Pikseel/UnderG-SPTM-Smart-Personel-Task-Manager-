@@ -164,7 +164,11 @@ function Chip({
           )}
         </>
       )}
-      {sync && <span className="meta sync">{sync}</span>}
+      {sync && (
+        <span className="meta sync" data-sync={a.syncState}>
+          {sync}
+        </span>
+      )}
     </button>
   );
 }
@@ -411,7 +415,9 @@ function AppointmentCard({ c }: { c: CalendarState }) {
           </div>
         )}
         {a && syncLabels[a.syncState] && (
-          <p className="muted">{syncLabels[a.syncState]}</p>
+          <p className="muted sync" data-sync={a.syncState} role="status">
+            {syncLabels[a.syncState]}
+          </p>
         )}
         <div className="group">
           <button className="primary" disabled={c.busy}>
