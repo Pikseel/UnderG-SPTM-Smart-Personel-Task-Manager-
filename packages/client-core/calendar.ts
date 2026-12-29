@@ -385,7 +385,7 @@ export function useCalendar({ api, session }: ScreenProps) {
         setSelected((s) => s && { ...s, notes: [...s.notes, saved] });
         setNote("");
       }, "Not eklendi."),
-    // FR-50: needs the task module (SS-6); hidden while missions are not available.
+    // FR-50 requires both the task module (SS-6) and a mission.
     addFollowUp: (missionId: string) =>
       selected &&
       followUp.trim() &&

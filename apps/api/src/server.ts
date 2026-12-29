@@ -80,6 +80,7 @@ const modules: Register[] = [
     provider,
     poll: (owner) => scheduler.poll(owner),
     notifications: !!env.FCM_SERVICE_ACCOUNT,
+    tasks: false, // Set when SS-6 registers POST /tasks.
   }),
   habitRoutes({ clock }),
   reviewRoutes({ clock, cipher }),

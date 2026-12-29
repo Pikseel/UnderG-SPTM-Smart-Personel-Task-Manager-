@@ -176,7 +176,11 @@ export type SyncNotice = Row & {
 };
 export type SyncChoice = { choice: "LOCAL" | "REMOTE" };
 // Optional external services that this installation has credentials for.
-export type Integrations = { calendar: boolean; notifications: boolean };
+export type Integrations = {
+  calendar: boolean;
+  notifications: boolean;
+  tasks?: boolean;
+};
 export type HabitData = Edit & {
   name: string;
   type: HabitType;

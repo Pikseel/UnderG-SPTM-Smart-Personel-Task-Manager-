@@ -479,7 +479,7 @@ function AppointmentCard({ c }: { c: CalendarState }) {
             disabled={c.busy || !c.note.trim()}
             onPress={c.addNote}
           />
-          {missions.length ? (
+          {c.integrations?.tasks && missions.length ? (
             <>
               <Field
                 label="Takip görevi"

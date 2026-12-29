@@ -488,7 +488,7 @@ function AppointmentCard({ c }: { c: CalendarState }) {
               <button disabled={c.busy || !c.note.trim()}>Not ekle</button>
             </div>
           </form>
-          {!!c.missions?.length && (
+          {c.integrations?.tasks && !!c.missions?.length && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
