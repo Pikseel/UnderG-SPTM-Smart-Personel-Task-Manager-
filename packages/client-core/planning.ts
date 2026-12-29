@@ -69,13 +69,13 @@ export const classLabels: Record<PriorityClass, string> = {
   C: "C · İsteğe bağlı",
 };
 // A missing optional service (501) is not an error for the screen: the feature is hidden.
-const unavailable = (e: unknown) =>
+export const unavailable = (e: unknown) =>
   e instanceof RequestError && e.status === 501;
 const message = (e: unknown) =>
   e instanceof RequestError
     ? e.message
     : "İşlem tamamlanamadı. Bağlantınızı kontrol edin.";
-function useRunner() {
+export function useRunner() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");

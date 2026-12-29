@@ -6,15 +6,15 @@ import { PrismaClient, type TaskStatus } from "@prisma/client";
 import request from "supertest";
 import { createApp } from "../src/app";
 import { FieldCipher } from "../src/core/encryption";
-import {
-  byPriority,
-  planningRoutes,
-  rollover,
-  startOfDay,
-} from "../src/modules/planning";
+import { byPriority, planningRoutes, rollover } from "../src/modules/planning";
 import { addDays, parseWeek, toDate } from "../src/modules/planning/days";
 import { habitRoutes } from "../src/modules/habit";
 import { reviewRoutes } from "../src/modules/review";
+import { appointmentService, appointmentsOn } from "../src/modules/appointment";
+import { instantOf } from "../../../packages/contracts";
+
+const startOfDay = (day: string, zone: string) =>
+  instantOf(day, "00:00:00.000", zone);
 
 test("öncelik sırası, gün aritmetiği ve yerel gün başlangıcı", () => {
   const at = (n: number) => new Date(Date.UTC(2026, 11, 1, 0, 0, n));
@@ -89,7 +89,13 @@ test(
           }),
         },
         [
-          planningRoutes({ clock, cipher }),
+          planningRoutes({
+            clock,
+            cipher,
+            appointmentsOn: appointmentsOn(
+              appointmentService({ clock, cipher }),
+            ),
+          }),
           habitRoutes({ clock }),
           reviewRoutes({ clock, cipher }),
         ],

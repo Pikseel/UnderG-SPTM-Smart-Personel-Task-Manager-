@@ -29,8 +29,10 @@ services:
       DATA_KEY: ${DATA_KEY:-}
       DATA_KEY_FILE: /workspace/keys/data.key
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       OWNER_EMAIL: ${OWNER_EMAIL:-}
       OWNER_TIMEZONE: ${OWNER_TIMEZONE:-Europe/Istanbul}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
       WEB_ORIGIN: "http://localhost:${WEB_PORT:-5173}"
     command:
       - sh
@@ -67,6 +69,8 @@ services:
     environment:
       API_PROXY_TARGET: http://api:3000
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      FIREBASE_WEB_CONFIG: ${FIREBASE_WEB_CONFIG:-}
+      FIREBASE_VAPID_KEY: ${FIREBASE_VAPID_KEY:-}
     ports:
       - "127.0.0.1:${WEB_PORT:-5173}:5173"
     volumes:

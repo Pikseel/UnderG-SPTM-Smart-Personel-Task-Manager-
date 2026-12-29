@@ -1,0 +1,226 @@
+.planner form {
+  display: grid;
+  gap: 14px;
+}
+.planner .switch {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: #f1f4ee;
+}
+.planner .switch button {
+  background: none;
+  padding: 7px 12px;
+}
+.planner button[aria-pressed="true"] {
+  background: #21553f;
+  color: white;
+}
+.planner.calendar {
+  container-type: inline-size;
+  max-width: 1180px;
+}
+.planner.calendar .card {
+  padding: clamp(14px, 2vw, 26px);
+}
+.calendar .inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calendar .inline input {
+  width: 20px;
+  height: 20px;
+  accent-color: #21553f;
+}
+.calendar .group > input {
+  flex: 1;
+}
+.week-grid,
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.month-grid .head {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a5f56;
+  padding-left: 6px;
+}
+.shell .calendar .cell {
+  padding: 6px;
+  border-radius: 12px;
+  background: #f7f9f5;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  min-height: 92px;
+}
+.shell .calendar .day-list .cell {
+  background: none;
+  padding: 0;
+  min-height: 0;
+}
+.week-grid .cell {
+  min-height: 220px;
+}
+.shell .calendar .cell.now {
+  outline: 2px solid #ffce69;
+}
+.shell .calendar .day-list .cell.now {
+  outline: none;
+}
+.calendar .cell.other {
+  opacity: 0.55;
+}
+.planner .date {
+  background: none;
+  padding: 3px 5px;
+  font-size: 14px;
+  justify-content: space-between;
+  width: 100%;
+}
+.planner .date i {
+  display: none;
+}
+.planner .chip {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #dcecdc;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.week-grid .chip {
+  padding: 6px;
+  font-size: 13px;
+}
+.planner .chip .source {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.planner .chip[aria-current] {
+  outline: 2px solid #21553f;
+}
+.planner .chip .meta {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #40594e;
+}
+.planner .chip .meta svg {
+  width: 11px;
+  height: 11px;
+  margin-left: 5px;
+  vertical-align: -1px;
+}
+.planner .chip .sync {
+  color: #7a4b00;
+}
+.month-grid .chip .name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.day-list .chip {
+  padding: 12px 14px;
+  font-size: 16px;
+}
+.planner .note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f9f5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Seven columns would break words in the middle: list the days below each other. */
+@container (max-width: 860px) {
+  .week-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell .week-grid .cell {
+    min-height: 0;
+  }
+  .week-grid .chip {
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 800px) {
+  /* Month cells are too narrow for titles: show the number of appointments. */
+  .month-grid .chip,
+  .month-grid .muted {
+    display: none;
+  }
+  .month-grid {
+    gap: 3px;
+  }
+  .shell .month-grid .cell {
+    min-height: 52px;
+    padding: 2px;
+  }
+  .month-grid .date {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .month-grid .date i {
+    display: block;
+    min-width: 20px;
+    border-radius: 10px;
+    background: #21553f;
+    color: white;
+    font: 600 12px/20px inherit;
+    font-style: normal;
+  }
+}
+
+.reports .bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.reports .bars li {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.reports .bars i {
+  width: min(100%, 36px);
+  min-height: 2px;
+  border-radius: 5px 5px 0 0;
+  background: #2a6b52;
+}
+.reports .bars .count {
+  font-weight: 700;
+}
+.reports .tick {
+  height: 30px;
+  text-align: center;
+  color: #5b6e66;
+}
+.reports .tick.quiet {
+  visibility: hidden;
+}
+.reports .meter {
+  grid-template-columns: 1fr auto;
+}
+.reports progress {
+  grid-column: 1 / 3;
+  width: 100%;
+  height: 10px;
+  accent-color: #2a6b52;
+}

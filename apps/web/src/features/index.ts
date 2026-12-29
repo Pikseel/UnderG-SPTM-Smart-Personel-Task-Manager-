@@ -5,9 +5,13 @@ import { SettingsScreen } from "./SettingsScreen";
 import { TodayScreen } from "./TodayScreen";
 import { HabitsScreen } from "./HabitsScreen";
 import { WeekScreen } from "./WeekScreen";
+import { CalendarScreen } from "./CalendarScreen";
+import { ReportsScreen } from "./ReportsScreen";
 export const features: Partial<Record<Screen, ComponentType<ScreenProps>>> = {
   today: TodayScreen,
   habits: HabitsScreen,
   week: WeekScreen,
+  calendar: CalendarScreen,
+  reports: ReportsScreen,
   settings: SettingsScreen,
 };

@@ -55,3 +55,4 @@ export const screens = {
 };
 export type Screen = keyof typeof screens;
 export * from "./services";
+export * from "./zone";
