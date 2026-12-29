@@ -1,6 +1,6 @@
 # SPTM HTTP sözleşmesi
 
-Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve onaylı hesap silme etkindir. Kalan işlemler geçerli bir oturumla 501 döner. Zamanlayıcı ve sağlayıcı işlemleri HTTP'ye açılmaz.
+Tüm yolların önüne `/api` eklenir. Aşağıdaki tabloda etkin işlemler işaretlenmiştir. Henüz uygulanmayan işlemler geçerli bir oturumla 501 döner. Zamanlayıcı ve sağlayıcı işlemleri HTTP'ye açılmaz.
 
 - İstek ve yanıt türlerinin alanları [services.ts](../packages/contracts/services.ts) ve [index.ts](../packages/contracts/index.ts) içinde tanımlıdır. GET girdisi sorgu parametresi, diğer girdiler JSON gövdesidir. `void` için 204, diğer başarılı yanıtlar için 200 ve doğrudan JSON kullanılır.
 - `id` ve `itemId` UUID, `date` ve `week` (haftanın ilk günü) YYYY-MM-DD, `month` YYYY-MM biçimindedir. Anlar UTC ISO 8601 ve milisaniye hassasiyetindedir. Gün ve saatler Owner saat dilimindedir.
@@ -20,23 +20,33 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 - `DELETE /account` gövdesi `{"confirmed":true,"updatedAt":"…"}` biçimindedir. Zaman damgası son `GET /settings` sonucundan alınır. Yanlış onay 400, eski sürüm 409 döner. Başarılı işlemden sonra cihaz kayıtları ve sahip verileri silinir, mevcut oturumlar kullanılamaz. Yerel işlem tamamlandıktan sonra kayıtlı Google takvim erişimleri iptal edilmeye çalışılır. Sağlayıcıya erişim hatası yerel silmeyi engellemez.
 - Ayarların GET ve PUT yanıtında isteğe bağlı `supportedFeatures` listesi, sunucunun etkinleştirdiği anahtarları bildirir. Web ve Android yalnızca bunları gösterir. Liste PUT gövdesine eklenmez. Bildirilmeyen bir özelliği açma isteği 400 döner. `habitReminders` yalnızca bildirim kanalı yapılandırılmışsa sunulur. Saat dilimi, bildirim ön süreleri ve planlama saatleri kalıcıdır.
 
+## Vizyon, misyon ve hedefler
+
+- `GET /vision-board` vizyonu ve değerlerini, misyon ağacını, rolleri ve arşivlenmemiş hedefleri tek yanıtta döndürür. Vizyon henüz oluşturulmamışsa `vision` alanı ve `GET /vision` yanıtı `null` olur. Değer için mevcut vizyonun kimliği gerekir.
+- `POST /missions/draft` değerler, hedefler ve uzun vadeli beklentiler sırasıyla üç dolu yanıt alır. En fazla 1500 karakterlik her yanıt yalnızca taslak üretiminde kullanılır. Onaydan sonra istemci `PUT /missions/main` çağırır. Vizyon ve misyon metinleri en fazla 6000 karakterdir.
+- Ana misyon tektir. Bir misyonun metni değişince önceki şifreli sürümü özgün kayıt tarihiyle saklanır. Geçmiş en yeniden eskiye sıralanır. Alt misyon kendisine veya bir alt dalına bağlanamaz. Ana misyon, bağımlılıkları olan alt misyon ve kullanımda olan rol silinemez (409). Alt misyon silinirse kendi geçmişi de silinir.
+- Hedef için başlık, açıklama, tarih ve misyon zorunludur. Rol ve aynı misyona bağlı üst hedef isteğe bağlıdır. Görev bağlantıları, ilerleme, tamamlama ve arşivleme ayrı işlemlerdir. Takvimde takip görevi oluşturma için `GET /integrations` yanıtında `tasks` açık olmalıdır.
+
+## İşlem listesi
+
 | İşlem | Yöntem ve yol | Girdi | Yanıt | Durum |
 |---|---|---|---|---|
-| getVision | `GET /vision` | - | Vision | 501 |
-| saveVision | `PUT /vision` | TextEdit | Vision | 501 |
-| saveValue | `PUT /values/:id` | ValueData | Value | 501 |
-| deleteValue | `DELETE /values/:id` | Version | void | 501 |
-| draftMission | `POST /missions/draft` | MissionAnswers | string | 501 |
-| saveMission | `PUT /missions/main` | TextEdit | Mission | 501 |
-| getMissionTree | `GET /missions` | - | Mission[] | 501 |
-| getRoles | `GET /roles` | - | Role[] | 501 |
-| getGoals | `GET /missions/:id/goals` | - | Goal[] | 501 |
-| getMissionHistory | `GET /missions/:id/history` | - | MissionVersion[] | 501 |
-| saveSubMission | `PUT /missions/:id` | MissionData | Mission | 501 |
-| deleteSubMission | `DELETE /missions/:id` | Version | void | 501 |
-| saveRole | `PUT /roles/:id` | RoleData | Role | 501 |
-| deleteRole | `DELETE /roles/:id` | Version | void | 501 |
-| createGoal | `POST /goals` | GoalData | Goal | 501 |
+| getVisionBoard | `GET /vision-board` | - | VisionBoard | Etkin |
+| getVision | `GET /vision` | - | Vision veya null | Etkin |
+| saveVision | `PUT /vision` | TextEdit | Vision | Etkin |
+| saveValue | `PUT /values/:id` | ValueData | Value | Etkin |
+| deleteValue | `DELETE /values/:id` | Version | void | Etkin |
+| draftMission | `POST /missions/draft` | MissionAnswers | string | Etkin |
+| saveMission | `PUT /missions/main` | TextEdit | Mission | Etkin |
+| getMissionTree | `GET /missions` | - | Mission[] | Etkin |
+| getRoles | `GET /roles` | - | Role[] | Etkin |
+| getGoals | `GET /missions/:id/goals` | - | Goal[] | Etkin |
+| getMissionHistory | `GET /missions/:id/history` | - | MissionVersion[] | Etkin |
+| saveSubMission | `PUT /missions/:id` | MissionData | Mission | Etkin |
+| deleteSubMission | `DELETE /missions/:id` | Version | void | Etkin |
+| saveRole | `PUT /roles/:id` | RoleData | Role | Etkin |
+| deleteRole | `DELETE /roles/:id` | Version | void | Etkin |
+| createGoal | `POST /goals` | GoalData | Goal | Etkin |
 | getGoalProgress | `GET /goals/:id/progress` | - | number | 501 |
 | getMissionProgress | `GET /missions/:id/progress` | - | number | 501 |
 | completeGoal | `POST /goals/:id/complete` | Completion | Goal | 501 |

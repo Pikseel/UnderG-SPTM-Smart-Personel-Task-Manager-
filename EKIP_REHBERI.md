@@ -52,7 +52,8 @@ Güncel `main` üzerindeyken **yalnızca kendi satırınızdaki komutu** çalı�
 
 | Kişi | Kapsam | İlk kez dal açma |
 |---|---|---|
-| Akif | Vizyon, misyon, roller, hedefler, Inbox ve görevler | `git switch -c feature/akif-mission-tasks` |
+| Abdullah | FR-1–FR-11 kapsamında vizyon, değerler, misyonlar, roller, hedefler ve pano | `git switch -c feature/abdullah-vision-mission` |
+| Akif | FR-12–FR-35, FR-78, FR-79 ve FR-82 kapsamında ilerleme, arşiv, Inbox, görevler ve başarı günlüğü | `git switch -c feature/akif-mission-tasks` |
 | Yusuf | Günlük plan, gün devri, alışkanlıklar, haftalık plan ve değerlendirme | `git switch -c feature/yusuf-planning-review` |
 | Yunus | Randevular, Google Calendar, bildirimler, raporlar ve öneriler | `git switch -c feature/yunus-calendar-notifications` |
 
@@ -60,11 +61,23 @@ Her geliştirici kendi modülünün API, veri erişimi, web, Android ve davranı
 
 | Kişi | `apps/api/src/modules/` altındaki klasörler | İlk davranış testi örneği |
 |---|---|---|
-| Akif | `mission/`, `task/`, `inbox/` | Bir Inbox kaydını iki kez göreve dönüştürmeyi deneyin. Tek görev oluşmalı. |
+| Abdullah | `mission/`, `account/`, `scheduler/` | Misyon metnini değiştirin. Geçmişte eski metin ve kayıt tarihi görünmeli. |
+| Akif | `progress/`, `task/`, `inbox/` | Bir Inbox kaydını iki kez göreve dönüştürmeyi deneyin. Tek görev oluşmalı. |
 | Yusuf | `planning/`, `habit/`, `review/` | Aynı günün devrini iki kez çalıştırın. Görevler çoğalmamalı, kullanıcının sıralaması korunmalı. |
 | Yunus | `appointment/`, `calendar/`, `notification/`, `insight/` | Aynı takvimi iki kez yenileyin. Aynı randevu ikinci kez oluşmamalı. |
 
 Ekranları `apps/web/src/features/<modul>/` ve `apps/mobile/src/features/<modul>/` altında geliştirin. Ortak sözleşmeler için [API rehberine](docs/API.md) bakın. Başka bir servis henüz hazır değilse modül testlerinde geçici test uygulaması kullanabilirsiniz. Birleştirme aşamasında akışı gerçek servislerle de doğrulayın.
+
+### Vizyon ve hedeflerle geliştirme
+
+FR-1–FR-11 değişikliklerini içeren sürümde ek migration veya yeni bir anahtar gerekmiyor. Aynı API’ye bağlanan web ve Android uygulamalarında **Vizyon ve hedefler** bölümünü açın.
+
+1. Vizyonunuzu kaydedip bir değer ve bir yaşam rolü ekleyin.
+2. **Misyon sihirbazı** ile taslak oluşturun. İptal edince kayıt oluşmadığını doğrulayın. Tekrar oluşturun, düzenleyin ve kaydedin.
+3. Ana misyonu değiştirip **Geçmiş** üzerinden eski sürümü kontrol edin. Bir alt misyon ekleyin.
+4. Bu misyona bir rol ve tarih seçerek hedef ekleyin. **Alt hedef** ile yeni bir kayıt açın. Diğer istemcide **Yenile** ile hiyerarşiyi kontrol edin.
+
+Akif, görev formu için `getMissionTree` ve `getGoals` kullanabilir. Görev API’si hazır olduğunda `apps/api/src/server.ts` içindeki `calendarRoutes` çağrısında `tasks` seçeneğini açıp randevudan takip görevi oluşturmayı da test edin. Yusuf, haftalık plan için `getRoles` kullanabilir. Yunus, randevuya misyon bağlamayı görev servisinden bağımsız test edebilir.
 
 ## 4. Değişikliklerinizi test edin
 
