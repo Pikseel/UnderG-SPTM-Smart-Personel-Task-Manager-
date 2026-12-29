@@ -27,6 +27,17 @@ Tüm yolların önüne `/api` eklenir. Aşağıdaki tabloda etkin işlemler işa
 - Ana misyon tektir. Bir misyonun metni değişince önceki şifreli sürümü özgün kayıt tarihiyle saklanır. Geçmiş en yeniden eskiye sıralanır. Alt misyon kendisine veya bir alt dalına bağlanamaz. Ana misyon, bağımlılıkları olan alt misyon ve kullanımda olan rol silinemez (409). Alt misyon silinirse kendi geçmişi de silinir.
 - Hedef için başlık, açıklama, tarih ve misyon zorunludur. Rol ve aynı misyona bağlı üst hedef isteğe bağlıdır. Görev bağlantıları, ilerleme, tamamlama ve arşivleme ayrı işlemlerdir. Takvimde takip görevi oluşturma için `GET /integrations` yanıtında `tasks` açık olmalıdır.
 
+## İlerleme ve başarı günlüğü
+
+`GET /vision-board` içindeki `progress.goals` ve `progress.missions` kimlik bazında tam sayı yüzdeleri içerir. Listede olmayan kimlik için oran sıfırdır. Her oran doğrudan bağlı tamamlanmış görev sayısının bağlı görev sayısına bölümünden hesaplanır. Hedefi elle tamamlama oranı değiştirmez. `complete` işlemine gelecekte bir tarih verilemez. Yeniden tamamlama ilk günü korur. `reopen` bu tarihi temizler. Arşiv için tamamlanmış hedef ve açık onay gerekir. Başarı günlüğü `completedOn` tarihine göre azalan sıradadır.
+
+## Gelen kutusu ve görev bağlantıları
+
+- Yazılı ve sesli yakalama aynı `POST /inbox` işlemini kullanır. Metin 1–200 karakterdir. SPTM sunucusu ses kaydı almaz.
+- Dönüşümler son `updatedAt` değerini ve hedef alanlarını alır. Kaynak satırı kilitlenir. Hedef yazımı ile kaynak öğenin kaldırılması tek işlemde gerçekleşir. Aynı kaydı tekrar işleme 409 döner. Randevu yerel ve tekrarsızdır.
+- Günlük notu önce `GET /days/:date` ile okuyun. `noteVersion` alanına not yoksa null, varsa notun `updatedAt` değerini gönderin. Var olan metni gösterip `confirmed: true` alın. Not sonradan değiştiyse dönüşüm reddedilir. Vazgeçme işlemi de açık onay gerektirir.
+- Görev oluşturma ve aktif liste okuma bu sürümde Inbox, görev formu, planlama ve takvim için sağlanır. Oluşturma yeni, başlamamış görevleri kabul eder. Liste varsayılan olarak veya `archived=false` ile açık görevleri getirir. İleri filtreler, alt görevler ve durum geçişleri FR-18–FR-35 kapsamında genişletilecektir.
+
 ## İşlem listesi
 
 | İşlem | Yöntem ve yol | Girdi | Yanıt | Durum |
@@ -47,20 +58,22 @@ Tüm yolların önüne `/api` eklenir. Aşağıdaki tabloda etkin işlemler işa
 | saveRole | `PUT /roles/:id` | RoleData | Role | Etkin |
 | deleteRole | `DELETE /roles/:id` | Version | void | Etkin |
 | createGoal | `POST /goals` | GoalData | Goal | Etkin |
-| getGoalProgress | `GET /goals/:id/progress` | - | number | 501 |
-| getMissionProgress | `GET /missions/:id/progress` | - | number | 501 |
-| completeGoal | `POST /goals/:id/complete` | Completion | Goal | 501 |
-| reopenGoal | `POST /goals/:id/reopen` | Version | Goal | 501 |
-| archiveGoal | `POST /goals/:id/archive` | Confirm | Goal | 501 |
-| getAchievements | `GET /achievements` | - | Goal[] | 501 |
-| capture | `POST /inbox` | NewText | InboxItem | 501 |
-| getInbox | `GET /inbox` | - | InboxItem[] | 501 |
-| processItem | `POST /inbox/:id/process` | ProcessItem | Task | 501 |
+| getGoalProgress | `GET /goals/:id/progress` | - | number | Etkin |
+| getMissionProgress | `GET /missions/:id/progress` | - | number | Etkin |
+| completeGoal | `POST /goals/:id/complete` | Completion | Goal | Etkin |
+| reopenGoal | `POST /goals/:id/reopen` | Version | Goal | Etkin |
+| archiveGoal | `POST /goals/:id/archive` | Confirm | Goal | Etkin |
+| getAchievements | `GET /achievements` | - | Goal[] | Etkin |
+| capture | `POST /inbox` | NewText | InboxItem | Etkin |
+| getInbox | `GET /inbox` | - | InboxItem[] | Etkin |
+| processItem | `POST /inbox/:id/process` | ProcessItem | Task | Etkin |
+| inboxAppointment | `POST /inbox/:id/appointment` | Version ve appointment | Appointment | Etkin |
+| inboxNote | `POST /inbox/:id/note` | Version, date, noteVersion ve confirmed | Note | Etkin |
 | discardInboxItem | `DELETE /inbox/:id` | Confirm | void | Etkin |
-| createTask | `POST /tasks` | TaskData | Task | 501 |
+| createTask | `POST /tasks` | TaskData | Task | Etkin |
 | updateTask | `PUT /tasks/:id` | TaskEdit | Task | 501 |
 | completeTask | `POST /tasks/:id/complete` | Completion | Task | 501 |
-| findTasks | `GET /tasks` | TaskFilter | Task[] | 501 |
+| findTasks | `GET /tasks` | TaskFilter | Task[] | Etkin (aktif liste) |
 | saveChecklistItem | `PUT /tasks/:id/checklist/:itemId` | ChecklistData | ChecklistItem | 501 |
 | addTaskNote | `POST /tasks/:id/notes` | NewText | Note | 501 |
 | getTaskNotes | `GET /tasks/:id/notes` | - | Note[] | 501 |
