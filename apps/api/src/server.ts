@@ -7,6 +7,7 @@ import { googleVerifier } from "./modules/account/auth";
 import { SchedulerService, type Jobs } from "./modules/scheduler";
 import { planningRoutes, rollover } from "./modules/planning";
 import { habitRoutes } from "./modules/habit";
+import { missionRoutes } from "./modules/mission";
 import { reviewRoutes } from "./modules/review";
 import {
   appointmentRoutes,
@@ -61,6 +62,7 @@ const scheduler = new SchedulerService(
   jobs,
 );
 const modules: Register[] = [
+  missionRoutes({ clock, cipher }),
   planningRoutes({
     clock,
     cipher,

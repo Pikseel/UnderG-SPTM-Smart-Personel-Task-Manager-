@@ -23,6 +23,12 @@ export type NewText = { id: Id; text: string };
 export type Confirm = Version & { confirmed: true };
 export type Completion = Version & { date: Day };
 export type Vision = Row & { text: string; values: Value[] };
+export type VisionBoard = {
+  vision: Vision | null;
+  missions: Mission[];
+  roles: Role[];
+  goals: Goal[];
+};
 export type ValueData = Edit & Named & { visionId: Id };
 export type Value = Row & ValueData;
 export type MissionAnswers = { answers: string[] };
@@ -225,6 +231,7 @@ export type ExportFile = {
 
 export const routes = {
   getVision: { method: "GET", path: "/vision" },
+  getVisionBoard: { method: "GET", path: "/vision-board" },
   saveVision: { method: "PUT", path: "/vision" },
   saveValue: { method: "PUT", path: "/values/:id" },
   deleteValue: { method: "DELETE", path: "/values/:id" },
@@ -300,7 +307,8 @@ export const routes = {
   deleteAllData: { method: "DELETE", path: "/account" },
 } as const;
 export interface Operations {
-  getVision: { params: undefined; input: undefined; output: Vision };
+  getVision: { params: undefined; input: undefined; output: Vision | null };
+  getVisionBoard: { params: undefined; input: undefined; output: VisionBoard };
   saveVision: { params: undefined; input: TextEdit; output: Vision };
   saveValue: { params: { id: string }; input: ValueData; output: Value };
   deleteValue: { params: { id: string }; input: Version; output: void };
