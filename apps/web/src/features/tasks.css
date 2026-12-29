@@ -1,0 +1,84 @@
+.planner.tasks {
+  max-width: 1180px;
+}
+.tasks form {
+  display: grid;
+  gap: 14px;
+}
+.tasks form.group {
+  display: flex;
+}
+.tasks form.group > input {
+  flex: 1 1 160px;
+}
+.tasks .switch {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: #f1f4ee;
+}
+.tasks .switch button {
+  background: none;
+  padding: 7px 12px;
+}
+.tasks .switch button[aria-pressed="true"] {
+  background: #21553f;
+  color: white;
+}
+.tasks label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tasks label.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #21553f;
+}
+.tasks fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.tasks legend {
+  padding: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tasks .struck {
+  text-decoration: line-through;
+  color: #5d6f67;
+}
+.tasks .note {
+  white-space: pre-wrap;
+}
+.tasks .title,
+.tasks .note {
+  overflow-wrap: anywhere;
+}
+.tasks .matrix {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+.shell .tasks .matrix section.card {
+  padding: 18px;
+  align-content: start;
+}
+.tasks .matrix li.entry {
+  grid-template-columns: auto 1fr;
+}
+.tasks .matrix li.entry > .group {
+  grid-column: 1 / -1;
+}
+@media (max-width: 640px) {
+  .tasks li.entry {
+    grid-template-columns: auto 1fr;
+  }
+  .tasks li.entry > .group {
+    grid-column: 1 / -1;
+  }
+}
