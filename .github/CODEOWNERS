@@ -1,14 +1,14 @@
 # SPTM code owners
-# Her alanda 2 sahip var: GitHub, PR'ı açan kişinin kendi PR'ını onaylamasına
-# izin vermediği için ikinci isim yedek reviewer. Listede olmayan dosyalar
-# (prisma, packages/*, ortak UI, config vb.) herhangi bir üyenin onayıyla merge olur.
+# Each area has 2 owners: GitHub doesn't let a PR author approve their own PR,
+# so the second name is the backup reviewer. Files not listed here
+# (prisma, packages/*, shared UI, config, etc.) merge with any one member's approval.
 
-# Akif: görev yönetimi (FR-18..35, 78, 79)
+# Akif: task management (FR-18..35, 78, 79)
 /apps/api/src/modules/task/            @Pikseel @Nlbnt03
 /apps/web/src/features/Task*           @Pikseel @Nlbnt03
 /apps/mobile/src/features/Task*        @Pikseel @Nlbnt03
 
-# Abdullah: mission / inbox / hesap / scheduler / core / speech
+# Abdullah: mission / inbox / account / scheduler / core / speech
 /apps/api/src/modules/mission/         @AbdullahSaglann @Pikseel
 /apps/api/src/modules/inbox/           @AbdullahSaglann @Pikseel
 /apps/api/src/modules/account/         @AbdullahSaglann @Pikseel
@@ -22,7 +22,7 @@
 /apps/mobile/src/features/Inbox*       @AbdullahSaglann @Pikseel
 /apps/mobile/src/features/Settings*    @AbdullahSaglann @Pikseel
 
-# Yusuf: planlama / alışkanlık / review
+# Yusuf: planning / habits / review
 /apps/api/src/modules/planning/        @Nlbnt03 @Griffinxd
 /apps/api/src/modules/habit/           @Nlbnt03 @Griffinxd
 /apps/api/src/modules/review/          @Nlbnt03 @Griffinxd
@@ -32,7 +32,7 @@
 /apps/mobile/src/features/Week*        @Nlbnt03 @Griffinxd
 /apps/mobile/src/features/Habits*      @Nlbnt03 @Griffinxd
 
-# Yunus: randevu / takvim / bildirim / insight
+# Yunus: appointments / calendar / notifications / insight
 /apps/api/src/modules/appointment/     @Griffinxd @Nlbnt03
 /apps/api/src/modules/calendar/        @Griffinxd @Nlbnt03
 /apps/api/src/modules/notification/    @Griffinxd @Nlbnt03
@@ -43,5 +43,5 @@
 /apps/mobile/src/features/Calendar*    @Griffinxd @Nlbnt03
 /apps/mobile/src/features/Reports*     @Griffinxd @Nlbnt03
 
-# Kuralların kendisi: ruleset ve CI değişiklikleri repo sahibinden geçsin
+# The rules themselves: CI and repo config changes go through the repo owner
 /.github/                              @Pikseel
