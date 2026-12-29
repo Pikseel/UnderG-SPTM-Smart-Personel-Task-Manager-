@@ -1,0 +1,47 @@
+# SPTM code owners
+# Her alanda 2 sahip var: GitHub, PR'ı açan kişinin kendi PR'ını onaylamasına
+# izin vermediği için ikinci isim yedek reviewer. Listede olmayan dosyalar
+# (prisma, packages/*, ortak UI, config vb.) herhangi bir üyenin onayıyla merge olur.
+
+# Akif: görev yönetimi (FR-18..35, 78, 79)
+/apps/api/src/modules/task/            @Pikseel @Nlbnt03
+/apps/web/src/features/Task*           @Pikseel @Nlbnt03
+/apps/mobile/src/features/Task*        @Pikseel @Nlbnt03
+
+# Abdullah: mission / inbox / hesap / scheduler / core / speech
+/apps/api/src/modules/mission/         @AbdullahSaglann @Pikseel
+/apps/api/src/modules/inbox/           @AbdullahSaglann @Pikseel
+/apps/api/src/modules/account/         @AbdullahSaglann @Pikseel
+/apps/api/src/modules/scheduler/       @AbdullahSaglann @Pikseel
+/apps/api/src/core/                    @AbdullahSaglann @Pikseel
+/apps/mobile/modules/sptm-speech/      @AbdullahSaglann @Pikseel
+/apps/web/src/features/Mission*        @AbdullahSaglann @Pikseel
+/apps/web/src/features/Inbox*          @AbdullahSaglann @Pikseel
+/apps/web/src/features/Settings*       @AbdullahSaglann @Pikseel
+/apps/mobile/src/features/Mission*     @AbdullahSaglann @Pikseel
+/apps/mobile/src/features/Inbox*       @AbdullahSaglann @Pikseel
+/apps/mobile/src/features/Settings*    @AbdullahSaglann @Pikseel
+
+# Yusuf: planlama / alışkanlık / review
+/apps/api/src/modules/planning/        @Nlbnt03 @Griffinxd
+/apps/api/src/modules/habit/           @Nlbnt03 @Griffinxd
+/apps/api/src/modules/review/          @Nlbnt03 @Griffinxd
+/apps/web/src/features/Week*           @Nlbnt03 @Griffinxd
+/apps/web/src/features/Habits*         @Nlbnt03 @Griffinxd
+/apps/web/src/features/planning.css    @Nlbnt03 @Griffinxd
+/apps/mobile/src/features/Week*        @Nlbnt03 @Griffinxd
+/apps/mobile/src/features/Habits*      @Nlbnt03 @Griffinxd
+
+# Yunus: randevu / takvim / bildirim / insight
+/apps/api/src/modules/appointment/     @Griffinxd @Nlbnt03
+/apps/api/src/modules/calendar/        @Griffinxd @Nlbnt03
+/apps/api/src/modules/notification/    @Griffinxd @Nlbnt03
+/apps/api/src/modules/insight/         @Griffinxd @Nlbnt03
+/apps/web/src/features/Calendar*       @Griffinxd @Nlbnt03
+/apps/web/src/features/calendar.css    @Griffinxd @Nlbnt03
+/apps/web/src/features/Reports*        @Griffinxd @Nlbnt03
+/apps/mobile/src/features/Calendar*    @Griffinxd @Nlbnt03
+/apps/mobile/src/features/Reports*     @Griffinxd @Nlbnt03
+
+# Kuralların kendisi: ruleset ve CI değişiklikleri repo sahibinden geçsin
+/.github/                              @Pikseel
