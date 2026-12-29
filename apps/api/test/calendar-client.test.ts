@@ -4,8 +4,6 @@ import type { Appointment } from "../../../packages/contracts";
 import {
   fromForm,
   onDay,
-  syncCheckDelay,
-  syncLabels,
   timeLabel,
   toForm,
   viewRange,
@@ -13,18 +11,6 @@ import {
 import { duration, reportRange } from "../../../packages/client-core/reports";
 
 const zone = "Europe/Istanbul";
-test("eşitleme bitince durum kontrolü durur, yerel kayıtta rozet görünmez", () => {
-  const row = (syncState: Appointment["syncState"]) =>
-    appointment("2026-12-28T06:00:00.000Z", "2026-12-28T07:00:00.000Z", {
-      syncState,
-    });
-  assert.equal(syncLabels.NONE, "");
-  assert.equal(syncLabels.SYNCED, "✓ Eşitlendi");
-  assert.equal(syncCheckDelay([row("NONE"), row("SYNCED")], 0), null);
-  assert.equal(syncCheckDelay([row("FAILED"), row("PENDING")], 0), 1000);
-  assert.equal(syncCheckDelay([row("PENDING")], 8), 30000);
-  assert.equal(syncCheckDelay([row("FAILED")], 0), 30000);
-});
 const appointment = (start: string, end: string, extra = {}) =>
   ({
     id: "a",

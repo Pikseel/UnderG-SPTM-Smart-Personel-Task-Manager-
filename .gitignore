@@ -5,9 +5,6 @@ node_modules/
 dist/
 .expo/
 apps/mobile/android/
-apps/mobile/modules/*/android/build/
-apps/mobile/modules/*/android/.gradle/
-apps/mobile/modules/*/android/.cxx/
 apps/mobile/ios/
 .env
 .env.*

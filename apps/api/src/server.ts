@@ -7,10 +7,6 @@ import { googleVerifier } from "./modules/account/auth";
 import { SchedulerService, type Jobs } from "./modules/scheduler";
 import { planningRoutes, rollover } from "./modules/planning";
 import { habitRoutes } from "./modules/habit";
-import { achievementRoutes } from "./modules/mission/achievements";
-import { inboxRoutes } from "./modules/inbox";
-import { taskEntryRoutes, taskService } from "./modules/task/create";
-import { missionRoutes } from "./modules/mission";
 import { reviewRoutes } from "./modules/review";
 import {
   appointmentRoutes,
@@ -64,20 +60,13 @@ const scheduler = new SchedulerService(
     }),
   jobs,
 );
-const tasks = taskService(reminders.taskListener);
 const modules: Register[] = [
-  taskEntryRoutes(tasks),
-  inboxRoutes({ clock, cipher, appointments, tasks }),
-  achievementRoutes(clock),
-  missionRoutes({ clock, cipher }),
   planningRoutes({
     clock,
     cipher,
     appointmentsOn: appointmentsOn(appointments),
   }),
-  appointmentRoutes(appointments, (owner) =>
-    scheduler.afterCalendarWrite(owner),
-  ),
+  appointmentRoutes(appointments),
   notificationRoutes({ clock }),
   insightRoutes({ clock, cipher }),
   calendarRoutes({
@@ -87,7 +76,6 @@ const modules: Register[] = [
     provider,
     poll: (owner) => scheduler.poll(owner),
     notifications: !!env.FCM_SERVICE_ACCOUNT,
-    tasks: true,
   }),
   habitRoutes({ clock }),
   reviewRoutes({ clock, cipher }),

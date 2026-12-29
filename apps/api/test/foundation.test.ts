@@ -90,62 +90,6 @@ test("başlangıç telafisi, tek tick, eşzamanlı manuel poll ve bağımsız bi
     await scheduler.stop();
   }
 });
-test("anlık eşitleme başarısız olsa da beş dakikalık tarama devam eder", async () => {
-  const owner = { id: "1", timeZone: "UTC" };
-  const attempts: number[] = [];
-  const errors: string[] = [];
-  let minute = 0;
-  const scheduler = new SchedulerService(
-    clock,
-    async () => owner,
-    {
-      pollChanges: async () => {
-        attempts.push(minute);
-        if (minute === 1) throw new Error("offline");
-      },
-    },
-    (job) => errors.push(job),
-  );
-  const tick = async () => {
-    await scheduler.tick(new Date(minute * 60_000));
-    await new Promise<void>((resolve) => setImmediate(resolve));
-  };
-  await tick();
-  minute = 1;
-  scheduler.afterCalendarWrite(owner);
-  await tick();
-  assert.deepEqual(errors, ["poll"]);
-  minute = 4;
-  await tick();
-  assert.deepEqual(attempts, [0, 1]);
-  minute = 5;
-  await tick();
-  await scheduler.stop();
-  assert.deepEqual(attempts, [0, 1, 5]);
-});
-test("eşitleme sırasında yapılan değişiklikler tek bir ek tur başlatır", async () => {
-  const owner = { id: "1", timeZone: "UTC" };
-  let finish!: () => void;
-  const pending = new Promise<void>((resolve) => {
-    finish = resolve;
-  });
-  const events: string[] = [];
-  const scheduler = new SchedulerService(clock, async () => owner, {
-    pollChanges: async () => {
-      events.push("start");
-      await pending;
-      events.push("done");
-    },
-  });
-  const active = scheduler.poll(owner);
-  await Promise.resolve();
-  scheduler.afterCalendarWrite(owner);
-  scheduler.afterCalendarWrite(owner);
-  assert.equal(scheduler.poll(owner), active);
-  finish();
-  await scheduler.stop();
-  assert.deepEqual(events, ["start", "done", "start", "done"]);
-});
 test("kapanış, mevcut tick içinde sonradan başlayan takvim sorgusunu bekler", async () => {
   let finish!: () => void;
   const pending = new Promise<void>((resolve) => {
