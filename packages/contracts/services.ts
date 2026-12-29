@@ -74,14 +74,22 @@ export type Task = Row &
   Required<TaskData> & { archived: boolean; completedOn: Day | null };
 export type ProcessItem = Version & { task: TaskData };
 export type TaskEdit = Version & Omit<TaskData, "id">;
+// Without `status`, `parentTaskId` or `archived: true` the result is the Master Task List
+// (FR-28): neither completed nor archived. Due days are inclusive, in the owner's time zone.
 export type TaskFilter = {
   status?: TaskStatus;
   missionId?: Id;
   goalId?: Id;
+  parentTaskId?: Id;
   contextId?: Id;
+  isNextAction?: boolean;
+  dueFrom?: Day;
+  dueTo?: Day;
   archived?: boolean;
   q?: string;
 };
+export type ContextData = { id: Id; name: string };
+export type Context = Row & ContextData;
 export type ChecklistData = Edit & {
   text: string;
   done: boolean;
@@ -253,9 +261,17 @@ export const routes = {
   updateTask: { method: "PUT", path: "/tasks/:id" },
   completeTask: { method: "POST", path: "/tasks/:id/complete" },
   findTasks: { method: "GET", path: "/tasks" },
+  getContexts: { method: "GET", path: "/contexts" },
+  createContext: { method: "POST", path: "/contexts" },
+  getChecklist: { method: "GET", path: "/tasks/:id/checklist" },
   saveChecklistItem: { method: "PUT", path: "/tasks/:id/checklist/:itemId" },
+  deleteChecklistItem: {
+    method: "DELETE",
+    path: "/tasks/:id/checklist/:itemId",
+  },
   addTaskNote: { method: "POST", path: "/tasks/:id/notes" },
   getTaskNotes: { method: "GET", path: "/tasks/:id/notes" },
+  getTimeEntries: { method: "GET", path: "/tasks/:id/time" },
   recordTime: { method: "POST", path: "/tasks/:id/time" },
   archiveTask: { method: "POST", path: "/tasks/:id/archive" },
   deleteTask: { method: "DELETE", path: "/tasks/:id" },
@@ -341,6 +357,18 @@ export interface Operations {
   updateTask: { params: { id: string }; input: TaskEdit; output: Task };
   completeTask: { params: { id: string }; input: Completion; output: Task };
   findTasks: { params: undefined; input: TaskFilter; output: Task[] };
+  getContexts: { params: undefined; input: undefined; output: Context[] };
+  createContext: { params: undefined; input: ContextData; output: Context };
+  getChecklist: {
+    params: { id: string };
+    input: undefined;
+    output: ChecklistItem[];
+  };
+  deleteChecklistItem: {
+    params: { id: string; itemId: string };
+    input: Version;
+    output: void;
+  };
   saveChecklistItem: {
     params: { id: string; itemId: string };
     input: ChecklistData;
@@ -348,6 +376,11 @@ export interface Operations {
   };
   addTaskNote: { params: { id: string }; input: NewText; output: Note };
   getTaskNotes: { params: { id: string }; input: undefined; output: Note[] };
+  getTimeEntries: {
+    params: { id: string };
+    input: undefined;
+    output: TimeEntry[];
+  };
   recordTime: { params: { id: string }; input: TimeData; output: TimeEntry };
   archiveTask: { params: { id: string }; input: Confirm; output: Task };
   deleteTask: { params: { id: string }; input: Confirm; output: void };

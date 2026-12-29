@@ -19,6 +19,7 @@ import {
   calendarSync,
   googleCalendar,
 } from "./modules/calendar";
+import { taskRoutes, taskService } from "./modules/task";
 import { insightRoutes } from "./modules/insight";
 import {
   loadChannels,
@@ -37,6 +38,11 @@ const appointments = appointmentService({
   clock,
   cipher,
   listeners: [reminders.appointmentListener, calendarListener(clock)],
+});
+const tasks = taskService({
+  clock,
+  cipher,
+  listener: reminders.taskListener,
 });
 const provider =
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
@@ -61,6 +67,7 @@ const scheduler = new SchedulerService(
   jobs,
 );
 const modules: Register[] = [
+  taskRoutes(tasks),
   planningRoutes({
     clock,
     cipher,
