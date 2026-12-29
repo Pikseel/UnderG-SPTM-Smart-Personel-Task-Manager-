@@ -126,7 +126,7 @@ export function WeekScreen(props: ScreenProps) {
       </Card>
 
       {w.suggestions.length ? (
-        <Card title="Gelecek hafta için öneriler">
+        <Card title="Haftalık plan önerileri">
           <Text style={ui.muted}>
             Öneriler, sen kabul edene kadar planı değiştirmez. Kabul için önce
             yukarıdan rol seç.

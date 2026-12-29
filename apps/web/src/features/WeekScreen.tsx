@@ -176,7 +176,7 @@ export function WeekScreen(props: ScreenProps) {
 
       {w.suggestions.length > 0 && (
         <div className="card">
-          <h3>Gelecek hafta için öneriler</h3>
+          <h3>Haftalık plan önerileri</h3>
           <p className="muted">
             Öneriler, sen kabul edene kadar planı değiştirmez.
           </p>
