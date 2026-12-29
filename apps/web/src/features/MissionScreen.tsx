@@ -1,5 +1,13 @@
 import { useEffect, useRef } from "react";
-import { Compass, Heart, Flag, RefreshCw, Sun, Users } from "lucide-react";
+import {
+  Trophy,
+  Compass,
+  Heart,
+  Flag,
+  RefreshCw,
+  Sun,
+  Users,
+} from "lucide-react";
 import type { ScreenProps } from "../../../../packages/client-core";
 import {
   useMissionBoard,
@@ -14,6 +22,7 @@ const icons = {
   value: Heart,
   role: Users,
   goal: Flag,
+  log: Trophy,
 };
 export function MissionScreen(props: ScreenProps) {
   const board = useMissionBoard(props);

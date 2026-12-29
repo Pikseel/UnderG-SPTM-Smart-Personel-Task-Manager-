@@ -6,6 +6,7 @@ import type {
   Goal,
   MissionVersion,
 } from "../contracts";
+import { localDate } from "../contracts";
 import type { ScreenProps } from "./index";
 import { formatDay, formatDue, newId, useRunner } from "./planning";
 
@@ -53,7 +54,7 @@ type Item = {
   actions: BoardAction[];
 };
 type Section = {
-  key: "vision" | "main" | "value" | "role" | "goal";
+  key: "vision" | "main" | "value" | "role" | "goal" | "log";
   title: string;
   empty: string;
   actions: BoardAction[];
@@ -92,8 +93,36 @@ export function useMissionBoard({ api, session }: ScreenProps) {
   const [editor, setEditor] = useState<Editor>();
   const [history, setHistory] = useState<MissionVersion[]>([]);
   const [confirming, confirm] = useState(false);
-  const load = async () =>
-    setBoard(await api.call("getVisionBoard", undefined, undefined));
+  const [achievements, setAchievements] = useState<Goal[]>([]);
+  const [archiving, setArchiving] = useState<Goal>();
+  async function load() {
+    const [next, log] = await Promise.all([
+      api.call("getVisionBoard", undefined, undefined),
+      api.call("getAchievements", undefined, undefined),
+    ]);
+    setBoard(next);
+    setAchievements(log);
+    setArchiving(undefined);
+  }
+  function transition(row: Goal, action: "complete" | "reopen" | "archive") {
+    const { id, updatedAt } = row;
+    return runner.run(
+      async () => {
+        if (action === "complete")
+          await api.call(
+            "completeGoal",
+            { id },
+            { updatedAt, date: localDate(new Date(), session.timeZone) },
+          );
+        else if (action === "reopen")
+          await api.call("reopenGoal", { id }, { updatedAt });
+        else
+          await api.call("archiveGoal", { id }, { updatedAt, confirmed: true });
+        await load();
+      },
+      action === "archive" ? "Başarı günlüğüne eklendi." : "Hedef güncellendi.",
+    );
+  }
   const refresh = () => runner.run(load);
   useEffect(() => {
     void refresh();
@@ -164,21 +193,42 @@ export function useMissionBoard({ api, session }: ScreenProps) {
         formatDay(row.targetDate, { dateStyle: "medium" }),
         missionLabels.get(row.missionId),
         row.roleId && roleLabels.get(row.roleId),
-        row.completedOn && "Tamamlandı",
+        "Görev ilerlemesi %" + (board?.progress.goals[row.id] ?? 0),
+        row.completedOn &&
+          "Tamamlandı · " + formatDay(row.completedOn, { dateStyle: "medium" }),
       ]
         .filter(Boolean)
         .join(" · "),
-      actions: [
-        {
-          title: "+ Alt hedef",
-          press: () =>
-            open("goal", {
-              missionId: row.missionId,
-              parentGoalId: row.id,
-              roleId: row.roleId ?? "",
-            }),
-        },
-      ],
+      actions:
+        archiving === row
+          ? [
+              {
+                title: "Arşivlemeyi onayla",
+                primary: true,
+                press: () => transition(row, "archive"),
+              },
+              { title: "Vazgeç", press: () => setArchiving(undefined) },
+            ]
+          : row.completedOn
+            ? [
+                { title: "Yeniden aç", press: () => transition(row, "reopen") },
+                { title: "Arşivle", press: () => setArchiving(row) },
+              ]
+            : [
+                {
+                  title: "+ Alt hedef",
+                  press: () =>
+                    open("goal", {
+                      missionId: row.missionId,
+                      parentGoalId: row.id,
+                      roleId: row.roleId ?? "",
+                    }),
+                },
+                {
+                  title: "Bugün tamamladım",
+                  press: () => transition(row, "complete"),
+                },
+              ],
     };
   }
   const sections: Section[] = [
@@ -224,6 +274,7 @@ export function useMissionBoard({ api, session }: ScreenProps) {
       items: missionTree.map(({ row, depth }) => ({
         id: row.id,
         title: row.text,
+        detail: "Görev ilerlemesi %" + (board?.progress.missions[row.id] ?? 0),
         depth,
         actions: [
           { title: "Düzenle", press: () => editMission(row) },
@@ -267,6 +318,21 @@ export function useMissionBoard({ api, session }: ScreenProps) {
           ]
         : [],
       items: goalTree.map(({ row, depth }) => goalItem(row, depth)),
+    },
+    {
+      key: "log",
+      title: "Başarı günlüğü",
+      empty: "Tamamlayıp arşivlediğin hedefler burada görünür.",
+      actions: [],
+      items: achievements.map((g) => ({
+        id: g.id,
+        title: g.title,
+        description: g.description,
+        detail: g.completedOn
+          ? "Tamamlandı · " + formatDay(g.completedOn)
+          : undefined,
+        actions: [],
+      })),
     },
   ];
   const titles: Record<Kind, string> = {

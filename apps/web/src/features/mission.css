@@ -33,6 +33,7 @@
     italic 1.45rem/1.45 Georgia,
     serif;
 }
+.mission-board .area-log,
 .mission-board .area-goal {
   grid-column: 1/-1;
 }
