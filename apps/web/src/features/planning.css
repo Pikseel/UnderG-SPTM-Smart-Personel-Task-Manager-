@@ -36,6 +36,16 @@
 .planner .bar strong {
   font-size: 18px;
 }
+.planner .bar.time {
+  flex-wrap: nowrap;
+}
+.planner .bar.time span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.planner .bar.time strong {
+  white-space: nowrap;
+}
 .planner .group {
   display: flex;
   gap: 8px;

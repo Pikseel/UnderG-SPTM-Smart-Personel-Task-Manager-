@@ -9,7 +9,7 @@ import { FieldCipher } from "../src/core/encryption";
 import { byPriority, planningRoutes, rollover } from "../src/modules/planning";
 import { addDays, parseWeek, toDate } from "../src/modules/planning/days";
 import { habitRoutes } from "../src/modules/habit";
-import { reviewRoutes } from "../src/modules/review";
+import { missionTitle, reviewRoutes } from "../src/modules/review";
 import { appointmentService, appointmentsOn } from "../src/modules/appointment";
 import { instantOf } from "../../../packages/contracts";
 
@@ -51,6 +51,27 @@ test("öncelik sırası, gün aritmetiği ve yerel gün başlangıcı", () => {
     startOfDay("2026-11-02", "America/New_York").toISOString(),
     "2026-11-02T05:00:00.000Z",
   );
+});
+
+test("misyon başlığı ilk satırdır ve kelime sınırında kısalır", () => {
+  assert.equal(
+    missionTitle("  Düzenli öğren \nHer gün ilerle."),
+    "Düzenli öğren",
+  );
+  assert.equal(missionTitle("a".repeat(80)), "a".repeat(80));
+  // Cut inside a word: the whole word is dropped.
+  assert.equal(
+    missionTitle("a".repeat(70) + " " + "b".repeat(20)),
+    "a".repeat(70) + "…",
+  );
+  // Cut exactly between two words: the last word stays.
+  assert.equal(
+    missionTitle("a".repeat(70) + " " + "b".repeat(8) + " son"),
+    "a".repeat(70) + " " + "b".repeat(8) + "…",
+  );
+  // One long word has no boundary, and an emoji is never split.
+  assert.equal(missionTitle("a".repeat(90)), "a".repeat(79) + "…");
+  assert.equal(missionTitle("🌱".repeat(90)), "🌱".repeat(79) + "…");
 });
 
 test(
