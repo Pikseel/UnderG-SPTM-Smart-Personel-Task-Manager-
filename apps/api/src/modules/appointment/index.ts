@@ -19,6 +19,7 @@ import {
 } from "../../core/storage";
 import { instantOf, wallClock } from "../../../../../packages/contracts";
 import { addDays, day, parseDay, toDate, toDay } from "../planning/days";
+import type { Owner } from "../scheduler";
 import { occurrences, weekday, type Occurrence } from "./recurrence";
 
 export { nextOccurrence, occurrences } from "./recurrence";
@@ -276,6 +277,7 @@ export function appointmentService(deps: AppointmentDeps) {
         where: { id, ownerId, updatedAt: new Date(updatedAt) },
       });
       await checkWrite(result, async () => row);
+      return row.calendarAccountId;
     },
     // Days are inclusive and belong to the owner's time zone (FR-51).
     async list(scope: Scope, from: string, to: string, zone: string) {
@@ -347,7 +349,10 @@ export function appointmentService(deps: AppointmentDeps) {
 }
 export type AppointmentService = ReturnType<typeof appointmentService>;
 
-export function appointmentRoutes(service: AppointmentService) {
+export function appointmentRoutes(
+  service: AppointmentService,
+  afterCalendarWrite?: (owner: Owner) => void,
+) {
   return (api: Router) => {
     api.post("/appointments", async (req, res) => {
       const input = createInput.parse(req.body);
@@ -355,6 +360,7 @@ export function appointmentRoutes(service: AppointmentService) {
       const row = await res.locals.run((scope) =>
         service.create(scope, input, zone),
       );
+      if (row.calendarAccountId) afterCalendarWrite?.(res.locals.session);
       res.json(service.view(row));
     });
     api.get("/appointments", async (req, res) => {
@@ -373,12 +379,16 @@ export function appointmentRoutes(service: AppointmentService) {
       const row = await res.locals.run((scope) =>
         service.update(scope, id, input, zone),
       );
+      if (row.calendarAccountId) afterCalendarWrite?.(res.locals.session);
       res.json(service.view(row));
     });
     api.delete("/appointments/:id", async (req, res) => {
       const id = uuid.parse(req.params.id);
       const { updatedAt } = versionInput.parse(req.body);
-      await res.locals.run((scope) => service.remove(scope, id, updatedAt));
+      const calendarId = await res.locals.run((scope) =>
+        service.remove(scope, id, updatedAt),
+      );
+      if (calendarId) afterCalendarWrite?.(res.locals.session);
       res.sendStatus(204);
     });
     api.post("/appointments/:id/notes", async (req, res) => {

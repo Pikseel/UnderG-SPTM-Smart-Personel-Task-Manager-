@@ -66,7 +66,9 @@ const modules: Register[] = [
     cipher,
     appointmentsOn: appointmentsOn(appointments),
   }),
-  appointmentRoutes(appointments),
+  appointmentRoutes(appointments, (owner) =>
+    scheduler.afterCalendarWrite(owner),
+  ),
   notificationRoutes({ clock }),
   insightRoutes({ clock, cipher }),
   calendarRoutes({
