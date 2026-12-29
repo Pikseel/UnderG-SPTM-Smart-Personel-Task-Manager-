@@ -158,7 +158,7 @@ export type WeekSummary = {
   completed: number;
   remaining: number;
   carriedOver: number;
-  timeByMission: { missionId: Id; minutes: number }[];
+  timeByMission: { missionId: Id; title: string; minutes: number }[];
   habits: HabitGrid;
 };
 export type RetroData = Edit & {

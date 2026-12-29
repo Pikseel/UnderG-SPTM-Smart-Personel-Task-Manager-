@@ -118,23 +118,44 @@ export function reviewRoutes({
         // Optional time entries: a week without them still has a summary.
         const time = await tx.timeEntry.findMany({
           where: { ownerId, date: { gte: from, lte: to } },
-          select: { durationMin: true, task: { select: { missionId: true } } },
+          select: {
+            durationMin: true,
+            task: {
+              select: {
+                missionId: true,
+                mission: { select: { statementEnc: true } },
+              },
+            },
+          },
         });
-        const minutes = new Map<string, number>();
-        for (const t of time)
-          minutes.set(
-            t.task.missionId,
-            (minutes.get(t.task.missionId) ?? 0) + t.durationMin,
-          );
+        const missions = new Map<string, WeekSummary["timeByMission"][0]>();
+        for (const { durationMin, task } of time) {
+          const known = missions.get(task.missionId);
+          if (known) known.minutes += durationMin;
+          else
+            missions.set(task.missionId, {
+              missionId: task.missionId,
+              // A mission has no separate name: the first line of its text stands for it.
+              title: cipher
+                .open(
+                  ownerId,
+                  "Mission.statementEnc",
+                  task.mission.statementEnc,
+                )
+                .trim()
+                .split("\n")[0]
+                .slice(0, 80),
+              minutes: durationMin,
+            });
+        }
         return {
           weekStart: week,
           completed,
           remaining,
           carriedOver,
-          timeByMission: [...minutes].map(([missionId, m]) => ({
-            missionId,
-            minutes: m,
-          })),
+          timeByMission: [...missions.values()].sort(
+            (a, b) => b.minutes - a.minutes,
+          ),
           habits: await habitGrid(scope, week, addDays(week, 6)),
         };
       });

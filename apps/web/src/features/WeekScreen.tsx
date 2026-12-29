@@ -3,7 +3,9 @@ import { ChevronLeft, ChevronRight, Compass, Trash2 } from "lucide-react";
 import type { ScreenProps } from "../../../../packages/client-core";
 import {
   formatDay,
+  formatMinutes,
   retroFields,
+  totalMinutes,
   useWeek,
 } from "../../../../packages/client-core/planning";
 import "./planning.css";
@@ -61,16 +63,22 @@ export function WeekScreen(props: ScreenProps) {
             <b>{habitDays}</b>alışkanlık işareti
           </div>
           <div className="stat">
-            <b>
-              {s
-                ? Math.round(
-                    s.timeByMission.reduce((t, m) => t + m.minutes, 0) / 6,
-                  ) / 10
-                : "–"}
-            </b>
-            saat kayıtlı
+            <b>{s ? formatMinutes(totalMinutes(s)) : "–"}</b>kayıtlı süre
           </div>
         </div>
+        {!!s?.timeByMission.length && (
+          <>
+            <h4>Misyonlara göre süre</h4>
+            <ul>
+              {s.timeByMission.map((m) => (
+                <li className="bar" key={m.missionId}>
+                  <span>{m.title}</span>
+                  <strong>{formatMinutes(m.minutes)}</strong>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <div className="card">

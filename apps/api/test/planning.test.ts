@@ -118,7 +118,11 @@ test(
         data: {
           ownerId: owner.id,
           isMain: true,
-          statementEnc: Buffer.from("x"),
+          statementEnc: cipher.seal(
+            owner.id,
+            "Mission.statementEnc",
+            "Düzenli öğren\nHer gün biraz ilerle.",
+          ),
           status: "ACTIVE",
           lastUpdated: new Date(now),
         },
@@ -524,6 +528,36 @@ test(
       assert.equal(summary.carriedOver, 6);
       assert.equal(summary.habits.checks.length, 1);
       assert.deepEqual(summary.timeByMission, []);
+      // Time entries are grouped by mission, longest first; other weeks are left out.
+      const second = await db.mission.create({
+        data: {
+          ownerId: owner.id,
+          parentMissionId: mission.id,
+          statementEnc: cipher.seal(
+            owner.id,
+            "Mission.statementEnc",
+            "Sağlıklı kal",
+          ),
+          status: "ACTIVE",
+          lastUpdated: new Date(now),
+        },
+      });
+      const run = await task("Koşu", "NOT_STARTED", { missionId: second.id });
+      for (const [taskId, date, durationMin] of [
+        [open.id, "2026-12-14", 30],
+        [open.id, "2026-12-20", 45],
+        [run.id, "2026-12-16", 90],
+        [run.id, "2026-12-21", 500],
+      ] as const)
+        await db.timeEntry.create({
+          data: { ownerId: owner.id, taskId, date: toDate(date), durationMin },
+        });
+      const timed = (await call("get", "weeks/2026-12-14/summary").expect(200))
+        .body;
+      assert.deepEqual(timed.timeByMission, [
+        { missionId: second.id, title: "Sağlıklı kal", minutes: 90 },
+        { missionId: mission.id, title: "Düzenli öğren", minutes: 75 },
+      ]);
 
       // Deleting a habit removes its checks; a stale version is rejected.
       await call("delete", `habits/${habitId}`, {

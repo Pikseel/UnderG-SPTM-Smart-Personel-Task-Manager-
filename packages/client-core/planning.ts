@@ -62,6 +62,13 @@ export function formatDue(instant: string, timeZone: string) {
     timeZone,
   }).format(new Date(instant));
 }
+export function formatMinutes(minutes: number) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h && h + " sa", (m || !h) && m + " dk"].filter(Boolean).join(" ");
+}
+export const totalMinutes = (s: WeekSummary) =>
+  s.timeByMission.reduce((sum, m) => sum + m.minutes, 0);
 export const classes: PriorityClass[] = ["A", "B", "C"];
 export const classLabels: Record<PriorityClass, string> = {
   A: "A · Hayati",

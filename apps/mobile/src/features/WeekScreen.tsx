@@ -3,7 +3,9 @@ import { Text, TextInput, View } from "react-native";
 import type { ScreenProps } from "../../../../packages/client-core";
 import {
   formatDay,
+  formatMinutes,
   retroFields,
+  totalMinutes,
   useWeek,
 } from "../../../../packages/client-core/planning";
 import { Button, Card, Feedback, ui } from "./ui";
@@ -16,9 +18,6 @@ export function WeekScreen(props: ScreenProps) {
   const w = useWeek(props);
   const [role, setRole] = useState("");
   const s = w.summary;
-  const hours = s
-    ? Math.round(s.timeByMission.reduce((t, m) => t + m.minutes, 0) / 6) / 10
-    : null;
   return (
     <View style={ui.screen}>
       <Card>
@@ -41,8 +40,17 @@ export function WeekScreen(props: ScreenProps) {
           {s ? s.habits.checks.filter((c) => c.done).length : "–"}
         </Text>
         <Text style={ui.text}>
-          Kayıtlı süre: {hours === null ? "–" : hours + " saat"}
+          Kayıtlı süre: {s ? formatMinutes(totalMinutes(s)) : "–"}
         </Text>
+        {s?.timeByMission.length ? (
+          <Text style={ui.subtitle}>Misyonlara göre süre</Text>
+        ) : null}
+        {s?.timeByMission.map((m) => (
+          <View key={m.missionId} style={ui.between}>
+            <Text style={[ui.text, { flex: 1 }]}>{m.title}</Text>
+            <Text style={ui.text}>{formatMinutes(m.minutes)}</Text>
+          </View>
+        ))}
       </Card>
 
       <Card title="Anahtar görevler">
