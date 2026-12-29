@@ -16,6 +16,7 @@ test(
       const empty = (await call("get", "vision-board").expect(200)).body;
       assert.deepEqual(empty, {
         vision: null,
+        progress: { goals: {}, missions: {} },
         roles: [],
         goals: [],
         missions: [],

@@ -4,6 +4,7 @@ import type {
   Role as RoleRow,
   Value as ValueRow,
 } from "@prisma/client";
+import { progressSummary } from "./progress";
 import { z } from "zod";
 import type {
   ClockGateway,
@@ -61,7 +62,7 @@ const valueView = (row: ValueRow) => ({
   ...roleView(row),
   visionId: row.visionId,
 });
-function goalView(row: GoalRow): Goal {
+export function goalView(row: GoalRow): Goal {
   return {
     ...stamp(row),
     title: row.title,
@@ -83,7 +84,7 @@ function blocked(message: string): never {
   throw new Failure(409, "IN_USE", message);
 }
 // Serialize tree changes, version checks and history inserts for one owner.
-function locked<T>(action: (scope: Scope) => Promise<T>) {
+export function locked<T>(action: (scope: Scope) => Promise<T>) {
   return async (scope: Scope) => {
     await scope.tx
       .$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${scope.ownerId}::uuid FOR UPDATE`;
@@ -225,6 +226,7 @@ export function missionRoutes({
           missions: await missions(scope),
           roles: await roles(scope),
           goals: await goals(scope),
+          progress: await progressSummary(scope),
         })),
       );
     });
