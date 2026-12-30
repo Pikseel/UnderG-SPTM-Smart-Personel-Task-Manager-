@@ -9,9 +9,11 @@ import { taskRoutes, taskService } from "../src/modules/task";
 import {
   arrange,
   emptyTask,
+  formWithout,
   noFilters,
   parentChoices,
   quadrantOf,
+  subtreeIds,
   taskFromForm,
   taskToForm,
   toFilter,
@@ -154,6 +156,13 @@ test("görev formu, matris, ağaç sırası ve filtre sorgusu", () => {
     parentChoices(tree, "b").map((p) => p.id),
     ["a", "x"],
   );
+  // Removing a task closes its own form but keeps the unsaved form of another task.
+  const gone = subtreeIds(tree, "b");
+  assert.deepEqual([...gone].sort(), ["b", "c"]);
+  assert.equal(formWithout({ ...form, id: "c" }, gone), null);
+  const draft = { ...form, id: "a" };
+  assert.equal(formWithout(draft, gone), draft);
+  assert.deepEqual(formWithout({ ...draft, parentTaskId: "b" }, gone), draft);
   assert.deepEqual(toFilter(noFilters, today), {});
   assert.deepEqual(
     toFilter({ ...noFilters, status: "ARCHIVED", due: "overdue" }, today),

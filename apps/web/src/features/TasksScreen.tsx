@@ -173,7 +173,7 @@ export function TasksScreen(props: ScreenProps) {
             </button>
           </div>
         </div>
-        {!t.missions?.length && !t.busy && (
+        {t.missions !== undefined && !t.missions?.length && (
           <div className="notice">
             <span>
               Her görev bir misyona bağlıdır.{" "}

@@ -136,7 +136,8 @@ export function TasksScreen(props: ScreenProps) {
       <View style={ui.screen}>
         <TaskForm key={t.form.id} t={t} />
         {t.details ? <TaskDetails key={"d" + t.form.id} t={t} /> : null}
-        <Feedback busy={t.busy} error={t.error} status={t.status} />
+        {/* The form shows the error next to its buttons. */}
+        <Feedback busy={t.busy} error="" status={t.status} />
       </View>
     );
   return (
@@ -164,7 +165,7 @@ export function TasksScreen(props: ScreenProps) {
             <Button title="Filtreleri temizle" onPress={t.clearFilters} />
           ) : null}
         </View>
-        {!t.missions?.length && !t.busy ? (
+        {t.missions !== undefined && !t.missions?.length ? (
           <View style={ui.notice}>
             <Text style={ui.text}>
               Her görev bir misyona bağlıdır.{" "}

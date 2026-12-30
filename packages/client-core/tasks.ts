@@ -106,15 +106,26 @@ export function arrange(tasks: Task[]) {
   add(null, 0);
   return rows;
 }
-// Tasks that can hold `id`: everything except itself and the tasks below it.
-export function parentChoices(tasks: Task[], id: string) {
+// The task and everything below it.
+export function subtreeIds(tasks: Task[], id: string) {
   const below = new Set([id]);
   for (let size = 0; size !== below.size;) {
     size = below.size;
     for (const t of tasks)
       if (t.parentTaskId && below.has(t.parentTaskId)) below.add(t.id);
   }
+  return below;
+}
+// Tasks that can hold `id`: everything except itself and the tasks below it.
+export function parentChoices(tasks: Task[], id: string) {
+  const below = subtreeIds(tasks, id);
   return tasks.filter((t) => !below.has(t.id));
+}
+// The open form after `gone` tasks were archived or deleted. The form of another task
+// keeps its unsaved text and only loses a parent that no longer exists.
+export function formWithout(form: TaskForm | null, gone: Set<string>) {
+  if (!form || gone.has(form.id)) return null;
+  return gone.has(form.parentTaskId) ? { ...form, parentTaskId: "" } : form;
 }
 export const missionTitle = (m: Mission) => m.text.split("\n")[0];
 
@@ -242,7 +253,8 @@ export function useTasks({ api, session }: ScreenProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
   // The Master Task List, for choosing a parent and naming it.
   const [open, setOpen] = useState<Task[]>([]);
-  const [missions, setMissions] = useState<Mission[] | null>(null);
+  // undefined while loading, null while the mission module is not available.
+  const [missions, setMissions] = useState<Mission[] | null>();
   const [contexts, setContexts] = useState<Context[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [form, setForm] = useState<TaskForm | null>(null);
@@ -406,15 +418,19 @@ export function useTasks({ api, session }: ScreenProps) {
       );
     },
     complete: (t: Task) =>
-      change(
-        () =>
-          api.call(
-            "completeTask",
-            { id: t.id },
-            { updatedAt: t.updatedAt, date: today },
-          ),
-        "Görev tamamlandı.",
-      ),
+      change(async () => {
+        const { id, updatedAt } = await api.call(
+          "completeTask",
+          { id: t.id },
+          { updatedAt: t.updatedAt, date: today },
+        );
+        // An open form of this task keeps its text and can still be saved.
+        setForm((f) =>
+          f?.id === id
+            ? { ...f, updatedAt, status: "COMPLETED", deferredUntil: "" }
+            : f,
+        );
+      }, "Görev tamamlandı."),
     // FR-35: the question names the subtasks when there are any.
     ask: (action: TaskConfirmation["action"], task: Task) =>
       r.run(async () => {
@@ -440,7 +456,10 @@ export function useTasks({ api, session }: ScreenProps) {
             { id: task.id },
             { updatedAt: task.updatedAt, confirmed: true },
           );
-          close();
+          const gone = subtreeIds([...open, ...tasks], task.id);
+          const next = formWithout(form, gone);
+          setForm(next);
+          if (!next) setDetails(null);
         },
         action === "archive" ? "Görev arşivlendi." : "Görev silindi.",
       );
