@@ -43,6 +43,17 @@ const retroInput = z.strictObject({
   proudOf: text,
 });
 
+// A mission has no separate name: the first line of its text stands for it,
+// cut at a word and marked with "…" when it is longer than 80 characters.
+export function missionTitle(statement: string): string {
+  const line = [...statement.trim().split("\n")[0].trimEnd()];
+  if (line.length <= 80) return line.join("");
+  const head = line.slice(0, 79).join("");
+  // The cut already falls between two words when a space comes next.
+  const words = /\s/.test(line[79]) ? head : head.replace(/\s+\S*$/, "");
+  return words.trimEnd() + "…";
+}
+
 async function ensureWeek({ tx, ownerId }: Scope, week: string) {
   await tx.weeklyPlan.createMany({
     data: [{ ownerId, weekStart: toDate(week) }],
@@ -135,16 +146,13 @@ export function reviewRoutes({
           else
             missions.set(task.missionId, {
               missionId: task.missionId,
-              // A mission has no separate name: the first line of its text stands for it.
-              title: cipher
-                .open(
+              title: missionTitle(
+                cipher.open(
                   ownerId,
                   "Mission.statementEnc",
                   task.mission.statementEnc,
-                )
-                .trim()
-                .split("\n")[0]
-                .slice(0, 80),
+                ),
+              ),
               minutes: durationMin,
             });
         }

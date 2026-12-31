@@ -71,7 +71,7 @@ export function WeekScreen(props: ScreenProps) {
             <h4>Misyonlara göre süre</h4>
             <ul>
               {s.timeByMission.map((m) => (
-                <li className="bar" key={m.missionId}>
+                <li className="bar time" key={m.missionId}>
                   <span>{m.title}</span>
                   <strong>{formatMinutes(m.minutes)}</strong>
                 </li>
