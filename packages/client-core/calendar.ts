@@ -27,6 +27,10 @@ import {
 } from "./planning";
 
 // Shared state of CalendarView (SS-8, SS-9). Web and Android render the same hook.
+export function mainMissionText(missions: Mission[] | null): string {
+  return missions?.find((mission) => mission.isMain)?.text ?? "";
+}
+
 export type CalendarView = "day" | "week" | "month";
 export const viewLabels: Record<CalendarView, string> = {
   day: "Gün",
@@ -36,10 +40,16 @@ export const viewLabels: Record<CalendarView, string> = {
 export const dayNames = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 export const syncLabels: Record<AppointmentSync, string> = {
   NONE: "",
-  SYNCED: "",
-  PENDING: "Daha sonra eşitlenecek",
+  SYNCED: "✓ Eşitlendi",
+  PENDING: "Eşitleniyor…",
   FAILED: "Eşitlenemedi, yeniden denenecek",
 };
+// Read local status only. The server schedules Google calls and retries.
+export function syncCheckDelay(items: Appointment[], attempt: number) {
+  if (items.some((a) => a.syncState === "PENDING"))
+    return Math.min(1000 * 2 ** attempt, 30_000);
+  return items.some((a) => a.syncState === "FAILED") ? 30_000 : null;
+}
 export const outcomeLabels: Record<SyncOutcome, string> = {
   LOCAL_KEPT: "SPTM'deki daha yeni değişiklik korundu.",
   REMOTE_KEPT: "Takvimdeki daha yeni değişiklik korundu.",
@@ -184,12 +194,50 @@ export function useCalendar({ api, session }: ScreenProps) {
     ]);
     if (current !== request.current) return;
     setAppointments(list);
+    // Keep unsaved edits and the version used for conflict detection intact.
+    setSelected((previous) => {
+      if (!previous) return null;
+      const latest = list.find((item) => item.id === previous.id);
+      return latest && latest.syncState !== previous.syncState
+        ? { ...previous, syncState: latest.syncState }
+        : previous;
+    });
     setAccounts(acc);
     setNotices(open);
   }
   useEffect(() => {
     void r.run(load);
+    return () => {
+      request.current++;
+    };
   }, [api, range.from, range.to]);
+  const checks = useRef(0);
+  useEffect(() => {
+    if (r.busy) {
+      checks.current = 0;
+      return;
+    }
+    const delay = syncCheckDelay(appointments, checks.current);
+    if (delay === null) {
+      checks.current = 0;
+      return;
+    }
+    let cancelled = false;
+    let timer = setTimeout(check, delay);
+    async function check() {
+      checks.current++;
+      try {
+        await load();
+      } catch {
+        // A lost connection must not turn a committed save into a failed save.
+        if (!cancelled) timer = setTimeout(check, 30_000);
+      }
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [api, range.from, range.to, appointments, r.busy]);
   useEffect(() => {
     void r.run(async () => {
       setIntegrations(await api.call("getIntegrations", undefined, undefined));
@@ -341,7 +389,7 @@ export function useCalendar({ api, session }: ScreenProps) {
         setSelected((s) => s && { ...s, notes: [...s.notes, saved] });
         setNote("");
       }, "Not eklendi."),
-    // FR-50: needs the task module (SS-6); hidden while missions are not available.
+    // FR-50 requires both the task module (SS-6) and a mission.
     addFollowUp: (missionId: string) =>
       selected &&
       followUp.trim() &&

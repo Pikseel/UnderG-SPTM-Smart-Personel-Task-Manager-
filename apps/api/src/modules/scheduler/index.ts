@@ -10,6 +10,7 @@ export class SchedulerService {
   private timer?: ReturnType<typeof setInterval>;
   private running?: Promise<void>;
   private polling?: Promise<void>;
+  private nextPoll?: Owner;
   private lastPoll?: number;
   constructor(
     private clock: ClockGateway,
@@ -30,8 +31,18 @@ export class SchedulerService {
     this.timer = undefined;
     // An in-flight tick may start polling after stop() is called.
     await Promise.allSettled([this.running]);
-    await Promise.allSettled([this.polling]);
+    while (this.polling) await Promise.allSettled([this.polling]);
     this.lastPoll = undefined;
+  }
+  // A running pass may already have read its queue. Coalesce writes during
+  // that pass into one more pass after it finishes, even if it fails.
+  afterCalendarWrite(owner: Owner) {
+    if (!this.jobs.pollChanges) return;
+    if (this.polling) {
+      this.nextPoll = owner;
+      return;
+    }
+    void this.poll(owner).catch(() => this.onError("poll"));
   }
   poll(owner: Owner) {
     if (!this.jobs.pollChanges) throw new Error("Calendar not registered");
@@ -39,6 +50,9 @@ export class SchedulerService {
       .then(() => this.jobs.pollChanges!(owner))
       .finally(() => {
         this.polling = undefined;
+        const next = this.nextPoll;
+        this.nextPoll = undefined;
+        if (next) this.afterCalendarWrite(next);
       }));
   }
   tick(now = this.clock.now()) {
