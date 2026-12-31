@@ -12,6 +12,9 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 - Google Calendar'ın birincil takvimi `calendar.events` izniyle bağlanır. İlk okuma 30 gün geriyi ve 365 gün ileriyi kapsar, sonraki okumalar yalnızca değişiklikleri alır. Google'daki tekrarlı etkinliklerin her günü ayrı randevu olur. SPTM'de oluşturulan serinin Google'da yalnızca bir günü değiştirilirse bu değişiklik SPTM'ye yansımaz. Yerel değişiklikler kuyruğa yazılır ve bir sonraki eşitlemede gönderilir. Çakışmada son değişiklik kalır, değiştirilen sürüm `SyncNotice` olarak bildirilir. `UNRESOLVED` bildirimi için `choice` gerekir. `GOOGLE_CLIENT_SECRET` yoksa `POST /calendars` 503 döner. Eşitleme hatası 502 döner, kuyruk korunur.
 - Öneriler yalnızca okunur ve ayarlardaki anahtar kapalıyken boş liste döner. En çok 5 öneri verilir, kayıt ancak kullanıcı kabul edince günlük ve haftalık plan uçlarıyla değişir. Rapor aralığı en fazla 370 gündür.
 - Hatırlatmalar kaynak kaydın değiştiği transaction içinde planlanır. SS-6, görev değişikliklerinde aynı `scope` ile `reminders.taskListener(scope).taskChanged(task)` çağırmalıdır. Gönderilemeyen hatırlatma 30 dakika boyunca yeniden denenir. `FCM_SERVICE_ACCOUNT` yoksa planlama sürer, gönderim yapılmaz ve `habitReminders` desteklenen özelliklerde görünmez.
+- `GET /tasks` filtresiz çağrıldığında tamamlanmamış ve arşivlenmemiş görevleri döner. `status`, `parentTaskId` veya `archived=true` verilirse tamamlananlar da gelebilir. `dueFrom` ve `dueTo` Owner saat dilimindeki günlerdir ve sınırlar dahildir. Misyon filtresi alt misyonları kapsamaz.
+- `PUT /tasks/:id` için `missionId` ve `title` zorunludur, gönderilmeyen diğer alanlar korunur. Misyon değişir ve `goalId` gönderilmezse hedef kaldırılır. Yalnızca `DEFERRED` durumunda `deferredUntil` bulunur ve yeni tarih bugünden sonra olmalıdır. Ertelenen görev, bugünden o tarihe kadarki günlük listelerden çıkar. `COMPLETED` durumu bugünün tarihini yazar.
+- `POST /tasks/:id/complete` görevi verilen günün listesinde tek kayıtla tutar ve tekrarında ilk tarihi korur. Gelecek tarih 400 döner. Arşivleme ve silme `confirmed: true` ister ve bütün alt görevlere uygulanır. Arşivlenen görev değiştirilemez, geçmiş günlerde ve raporlarda kalır.
 - Takvim için manuel yenileme ve periyodik poll aynı SchedulerService.poll çağrısını paylaşır. Rollover, dispatchDue, applyExternalChange, scheduleReminder, listener ve provider arayüzleri yalnızca sunucudadır.
 
 ## Hesap verileri
@@ -47,15 +50,20 @@ Tüm yolların önüne `/api` eklenir. Oturum, ayarlar, JSON dışa aktarma ve o
 | getInbox | `GET /inbox` | - | InboxItem[] | 501 |
 | processItem | `POST /inbox/:id/process` | ProcessItem | Task | 501 |
 | discardInboxItem | `DELETE /inbox/:id` | Confirm | void | Etkin |
-| createTask | `POST /tasks` | TaskData | Task | 501 |
-| updateTask | `PUT /tasks/:id` | TaskEdit | Task | 501 |
-| completeTask | `POST /tasks/:id/complete` | Completion | Task | 501 |
-| findTasks | `GET /tasks` | TaskFilter | Task[] | 501 |
-| saveChecklistItem | `PUT /tasks/:id/checklist/:itemId` | ChecklistData | ChecklistItem | 501 |
-| addTaskNote | `POST /tasks/:id/notes` | NewText | Note | 501 |
-| getTaskNotes | `GET /tasks/:id/notes` | - | Note[] | 501 |
-| recordTime | `POST /tasks/:id/time` | TimeData | TimeEntry | 501 |
-| archiveTask | `POST /tasks/:id/archive` | Confirm | Task | 501 |
+| createTask | `POST /tasks` | TaskData | Task | Etkin |
+| updateTask | `PUT /tasks/:id` | TaskEdit | Task | Etkin |
+| completeTask | `POST /tasks/:id/complete` | Completion | Task | Etkin |
+| findTasks | `GET /tasks` | TaskFilter | Task[] | Etkin |
+| getContexts | `GET /contexts` | - | Context[] | Etkin |
+| createContext | `POST /contexts` | ContextData | Context | Etkin |
+| getChecklist | `GET /tasks/:id/checklist` | - | ChecklistItem[] | Etkin |
+| saveChecklistItem | `PUT /tasks/:id/checklist/:itemId` | ChecklistData | ChecklistItem | Etkin |
+| deleteChecklistItem | `DELETE /tasks/:id/checklist/:itemId` | Version | void | Etkin |
+| addTaskNote | `POST /tasks/:id/notes` | NewText | Note | Etkin |
+| getTaskNotes | `GET /tasks/:id/notes` | - | Note[] | Etkin |
+| getTimeEntries | `GET /tasks/:id/time` | - | TimeEntry[] | Etkin |
+| recordTime | `POST /tasks/:id/time` | TimeData | TimeEntry | Etkin |
+| archiveTask | `POST /tasks/:id/archive` | Confirm | Task | Etkin |
 | deleteTask | `DELETE /tasks/:id` | Confirm | void | Etkin |
 | getDailyPlan | `GET /days/:date` | - | DailyPlan | Etkin |
 | addTask | `POST /days/:date/tasks` | TaskRef | DailyEntry | Etkin |
