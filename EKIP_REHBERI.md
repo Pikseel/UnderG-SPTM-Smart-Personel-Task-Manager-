@@ -1,6 +1,6 @@
 # SPTM ekip rehberi
 
-Ortak altyapı `main` dalında hazır. Web ve Android’de Google ile giriş, ayarların kaydedilmesi ve değişikliklerin diğer cihazda yenilemeyle görünmesi doğrulandı. Akif, Yusuf ve Yunus kendi dallarında paralel çalışabilir. Modüller tamamlandığında son entegrasyonu ve teslim sürümünü Abdullah koordine edecek.
+Ortak altyapı `main` dalında hazır. Web ve Android’de Google ile giriş, ayarların kaydedilmesi ve değişikliklerin diğer cihazda yenilemeyle görünmesi doğrulandı. Akif, Yusuf ve Yunus kendi dallarında paralel çalışabilir. Modüller tamamlandığında son entegrasyonu ve release akışını Abdullah koordine edecek. Teslim paketini Akif hazırlayacak.
 
 **İlk hedefiniz** kendi bilgisayarınızda oturum açmak, bir ayarı değiştirip sayfayı yenilediğinizde değerin korunduğunu görmek ve otomatik testleri çalıştırmak. Herkesin veritabanı kendi bilgisayarında. Abdullah’ın bilgisayarının açık olması gerekmiyor.
 
@@ -52,7 +52,8 @@ Güncel `main` üzerindeyken **yalnızca kendi satırınızdaki komutu** çalı�
 
 | Kişi | Kapsam | İlk kez dal açma |
 |---|---|---|
-| Akif | Vizyon, misyon, roller, hedefler, Inbox ve görevler | `git switch -c feature/akif-mission-tasks` |
+| Abdullah | Altyapı, ayarlar, vizyon, misyon, roller, hedefler ve Inbox | `git switch -c feature/abdullah-mission-inbox` |
+| Akif | Görev yönetimi | `git switch -c feature/akif-tasks` |
 | Yusuf | Günlük plan, gün devri, alışkanlıklar, haftalık plan ve değerlendirme | `git switch -c feature/yusuf-planning-review` |
 | Yunus | Randevular, Google Calendar, bildirimler, raporlar ve öneriler | `git switch -c feature/yunus-calendar-notifications` |
 
@@ -60,7 +61,8 @@ Her geliştirici kendi modülünün API, veri erişimi, web, Android ve davranı
 
 | Kişi | `apps/api/src/modules/` altındaki klasörler | İlk davranış testi örneği |
 |---|---|---|
-| Akif | `mission/`, `task/`, `inbox/` | Bir Inbox kaydını iki kez göreve dönüştürmeyi deneyin. Tek görev oluşmalı. |
+| Abdullah | `account/`, `scheduler/`, `mission/`, `inbox/` | Bir Inbox kaydını iki kez göreve dönüştürmeyi deneyin. Tek görev oluşmalı. |
+| Akif | `task/` | Tamamlanan bir görevi yeniden tamamlayın. İlk tamamlanma günü korunmalı. |
 | Yusuf | `planning/`, `habit/`, `review/` | Aynı günün devrini iki kez çalıştırın. Görevler çoğalmamalı, kullanıcının sıralaması korunmalı. |
 | Yunus | `appointment/`, `calendar/`, `notification/`, `insight/` | Aynı takvimi iki kez yenileyin. Aynı randevu ikinci kez oluşmamalı. |
 
