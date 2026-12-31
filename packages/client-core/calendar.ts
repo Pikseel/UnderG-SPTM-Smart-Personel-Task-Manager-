@@ -27,6 +27,10 @@ import {
 } from "./planning";
 
 // Shared state of CalendarView (SS-8, SS-9). Web and Android render the same hook.
+export function mainMissionText(missions: Mission[] | null): string {
+  return missions?.find((mission) => mission.isMain)?.text ?? "";
+}
+
 export type CalendarView = "day" | "week" | "month";
 export const viewLabels: Record<CalendarView, string> = {
   day: "Gün",

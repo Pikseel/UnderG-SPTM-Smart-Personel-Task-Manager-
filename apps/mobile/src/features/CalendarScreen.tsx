@@ -8,6 +8,7 @@ import type { ScreenProps } from "../../../../packages/client-core";
 import type { Appointment, Frequency } from "../../../../packages/contracts";
 import {
   dayNames,
+  mainMissionText,
   outcomeLabels,
   syncLabels,
   timeLabel,
@@ -296,6 +297,7 @@ function AppointmentCard({ c }: { c: CalendarState }) {
   const f = c.form!;
   const a = c.selected;
   const [mission, setMission] = useState("");
+  const mainMission = mainMissionText(c.missions);
   const missions = (c.missions ?? []).map(
     (m) => [m.id, m.text.slice(0, 40)] as [string, string],
   );
@@ -481,6 +483,12 @@ function AppointmentCard({ c }: { c: CalendarState }) {
           />
           {c.integrations?.tasks && missions.length ? (
             <>
+              {mainMission ? (
+                <View>
+                  <Text style={ui.subtitle}>Ana misyonum</Text>
+                  <Text style={ui.text}>{mainMission}</Text>
+                </View>
+              ) : null}
               <Field
                 label="Takip görevi"
                 maxLength={200}

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Appointment } from "../../../packages/contracts";
+import type { Appointment, Mission } from "../../../packages/contracts";
 import {
   fromForm,
+  mainMissionText,
   onDay,
   syncCheckDelay,
   syncLabels,
@@ -13,6 +14,17 @@ import {
 import { duration, reportRange } from "../../../packages/client-core/reports";
 
 const zone = "Europe/Istanbul";
+test("takip görevi ana misyonun tam metnini gösterir", () => {
+  const longText = "Birlikte öğrenmek ".repeat(80) + "\nİkinci satır";
+  const mission = (isMain: boolean, text: string) =>
+    ({ isMain, text }) as Mission;
+  assert.equal(mainMissionText(null), "");
+  assert.equal(mainMissionText([mission(false, "Alt misyon")]), "");
+  assert.equal(
+    mainMissionText([mission(false, "Alt misyon"), mission(true, longText)]),
+    longText,
+  );
+});
 test("eşitleme bitince durum kontrolü durur, yerel kayıtta rozet görünmez", () => {
   const row = (syncState: Appointment["syncState"]) =>
     appointment("2026-12-28T06:00:00.000Z", "2026-12-28T07:00:00.000Z", {

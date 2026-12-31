@@ -11,6 +11,7 @@ import type { ScreenProps } from "../../../../packages/client-core";
 import type { Appointment, Frequency } from "../../../../packages/contracts";
 import {
   dayNames,
+  mainMissionText,
   outcomeLabels,
   syncLabels,
   timeLabel,
@@ -255,6 +256,7 @@ function AppointmentCard({ c }: { c: CalendarState }) {
   const f = c.form!;
   const a = c.selected;
   const [mission, setMission] = useState("");
+  const mainMission = mainMissionText(c.missions);
   const target = mission || f.missionId || c.missions?.[0]?.id || "";
   const usable = c.accounts.filter((x) => x.provider === "GOOGLE");
   return (
@@ -496,6 +498,16 @@ function AppointmentCard({ c }: { c: CalendarState }) {
               }}
             >
               <h4>Takip görevi</h4>
+              {mainMission && (
+                <aside>
+                  <strong>Ana misyonum</strong>
+                  <p
+                    style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                  >
+                    {mainMission}
+                  </p>
+                </aside>
+              )}
               <div className="group">
                 <input
                   aria-label="Takip görevi başlığı"
